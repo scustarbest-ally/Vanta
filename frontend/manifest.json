@@ -1,0 +1,9 @@
+{
+  "name": "Vanta 看盘终端",
+  "short_name": "Vanta",
+  "description": "个人理念驱动型 A 股实时看盘与 AI 选股终端",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f6fa",
+  "theme_color": "#ffffff"
+}

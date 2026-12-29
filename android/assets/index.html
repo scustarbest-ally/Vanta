@@ -1,0 +1,3329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>Vanta</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --surface-var: #f1f3f4;
+      --surface-tint: #eef3fd;
+      --border: #e8eaed;
+      --border-strong: #dadce0;
+      --text: #1f2329;
+      --muted: #5f6368;
+      --hint: #86909c;
+      --primary: #1a73e8;
+      --primary-hover: #1765cc;
+      --primary-container: #d3e3fd;
+      --on-primary-container: #041e49;
+      --up: #e53935;
+      --up-bg: #fdecec;
+      --down: #00a854;
+      --down-bg: #e6f7ee;
+      --gold: #b06000;
+      --gold-bg: #fef7e0;
+      --radius-card: 14px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 1px 2px rgba(60, 64, 67, 0.07), 0 1px 3px 1px rgba(60, 64, 67, 0.03);
+      --shadow-md: 0 4px 16px rgba(60, 64, 67, 0.16);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: "Roboto", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px; line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    body { padding-bottom: 80px; }
+    .up { color: var(--up); }
+    .down { color: var(--down); }
+    .muted { color: var(--muted); }
+    .mono { font-variant-numeric: tabular-nums; font-family: "Roboto", "DIN Alternate", ui-sans-serif, -apple-system, sans-serif; }
+
+    /* Top App Bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px 9px;
+    }
+    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .logo {
+      width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0;
+      background: linear-gradient(135deg, #1a73e8, #4285f4);
+      color: #fff; font-weight: 700; font-size: 17px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand-title { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 17px; letter-spacing: -0.2px; }
+    .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; margin-top: 1px; }
+
+    /* Badges & Pills */
+    .chip-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+    .chip-live { background: var(--down-bg); color: var(--down); }
+    .chip-closed { background: var(--surface-tint); color: var(--primary); }
+    .chip-err { background: var(--up-bg); color: var(--up); }
+    .chip-primary { background: var(--surface-tint); color: var(--primary); }
+    .chip-gold { background: var(--gold-bg); color: var(--gold); }
+    .chip-neutral { background: var(--surface-var); color: var(--muted); }
+    .delta-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 2px 8px; border-radius: 7px; font-size: 12px; font-weight: 600;
+    }
+    .delta-up { background: var(--up-bg); color: var(--up); }
+    .delta-down { background: var(--down-bg); color: var(--down); }
+    .delta-flat { background: var(--surface-var); color: var(--muted); }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+      padding: 8px 14px; border-radius: var(--radius-pill); font-size: 13px; font-weight: 500;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.6; pointer-events: none; }
+    .btn-filled { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-filled:active { background: var(--primary-hover); }
+    .btn-tonal { background: var(--primary-container); color: var(--on-primary-container); border-color: transparent; }
+    .btn-danger { background: var(--up-bg); color: var(--up); border-color: transparent; }
+    .btn-sm { padding: 5px 11px; font-size: 12px; }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: none;
+      background: transparent; color: var(--text);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+    }
+    .icon-btn:active { background: var(--surface-var); }
+
+    /* Index Strip */
+    .idx-scroll {
+      display: flex; align-items: stretch; gap: 7px;
+      margin-top: 9px; overflow-x: auto; scrollbar-width: none; padding-bottom: 1px;
+    }
+    .idx-scroll::-webkit-scrollbar { display: none; }
+    .idx-card {
+      flex: 1 0 auto; min-width: 108px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 6px 9px; display: flex; flex-direction: column; gap: 1px;
+    }
+    .idx-name { font-size: 11px; color: var(--muted); font-weight: 500; }
+    .idx-val-row { display: flex; align-items: baseline; justify-content: space-between; gap: 5px; }
+    .idx-val { font-size: 13px; font-weight: 700; color: var(--text); }
+    .idx-pct { font-size: 11px; font-weight: 600; }
+
+    /* Container & Cards */
+    .container { max-width: 960px; margin: 0 auto; padding: 12px 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-card); padding: 14px 15px; margin-bottom: 11px;
+    }
+    .alert-box {
+      background: var(--up-bg); color: var(--up);
+      border-radius: 11px; padding: 9px 13px; font-size: 12.5px; margin-bottom: 10px; font-weight: 500;
+    }
+    .scan-bar {
+      background: var(--surface-tint); color: var(--primary);
+      border-radius: 11px; padding: 8px 13px; font-size: 12px; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 500;
+    }
+
+    /* Search Bar */
+    .search-wrap { position: relative; margin-bottom: 10px; }
+    .search-pill {
+      width: 100%; display: flex; align-items: center; gap: 8px;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: 22px; padding: 0 8px 0 13px; height: 42px;
+      box-shadow: var(--shadow-sm);
+    }
+    .search-pill:focus-within { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.16); }
+    .search-pill input {
+      border: none; outline: none; background: transparent; width: 100%;
+      font-size: 13.5px; color: var(--text); font-family: inherit;
+    }
+    .search-pill input::placeholder { color: var(--hint); }
+    .search-clear {
+      width: 26px; height: 26px; border-radius: 50%; border: none;
+      background: var(--surface-var); color: var(--muted);
+      display: none; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+      font-size: 14px; line-height: 1;
+    }
+    .search-clear.show { display: inline-flex; }
+
+    .input, select.field-select, textarea {
+      width: 100%; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+      border-radius: 11px; padding: 9px 11px; font-size: 13.5px; outline: none; font-family: inherit;
+    }
+    .input:focus, select.field-select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.14); }
+
+    .search-results {
+      position: absolute; left: 0; right: 0; top: calc(100% + 5px); z-index: 40;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      box-shadow: var(--shadow-md); max-height: 360px; overflow-y: auto; display: none;
+    }
+    .search-results.open { display: block; }
+    .search-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    .search-item:last-child { border-bottom: none; }
+    .search-item:active { background: var(--surface-var); }
+
+    /* Market Scope & Toolbar */
+    .scope-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+      background: var(--surface-var); border-radius: 11px; padding: 3px; margin-bottom: 9px;
+    }
+    .scope-tab {
+      border: none; background: transparent; color: var(--muted);
+      padding: 7px 6px; border-radius: 8px; font-size: 12.5px; font-weight: 500;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .scope-tab.active { background: var(--surface); color: var(--primary); font-weight: 600; box-shadow: 0 1px 2px rgba(60, 64, 67, 0.12); }
+    .scope-count { font-size: 11px; padding: 1px 6px; border-radius: 99px; background: rgba(95, 99, 104, 0.12); }
+    .scope-tab.active .scope-count { background: var(--surface-tint); color: var(--primary); }
+
+    .toolbar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+    .toolbar-left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+    .tool-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      height: 33px; padding: 0 11px; border-radius: 9px;
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+      font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap;
+    }
+    .tool-btn.active { background: var(--primary-container); color: var(--on-primary-container); border-color: transparent; font-weight: 600; }
+
+    .strat-subbar { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 9px; padding-bottom: 2px; }
+    .strat-subbar::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      padding: 5px 11px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 500;
+      white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .filter-chip.active { background: var(--primary-container); color: var(--on-primary-container); border-color: transparent; font-weight: 600; }
+
+    .active-banner {
+      background: var(--surface-tint); border: 1px solid #d2e3fc; border-radius: 11px;
+      padding: 9px 12px; margin-bottom: 9px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .active-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; align-items: center; }
+    .active-tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--surface-tint); color: var(--primary);
+      font-size: 11.5px; font-weight: 500; padding: 3px 9px; border-radius: 8px; cursor: pointer;
+    }
+
+    /* Stock Cards */
+    .stock-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card);
+      padding: 12px 14px; margin-bottom: 9px; cursor: pointer;
+    }
+    .stock-card:active { background: #f8faff; }
+    .stock-card.hit { border-color: #c2e7ff; box-shadow: 0 1px 4px rgba(26, 115, 232, 0.08); }
+    .stock-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .stock-name-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .stock-name { font-weight: 600; font-size: 15px; color: var(--text); }
+    .stock-code { font-size: 12px; color: var(--muted); }
+    .stock-right { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+    .stock-price { font-size: 16px; font-weight: 700; }
+
+    .stock-metrics {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--surface-var); font-size: 11.5px;
+    }
+    .metric-cell { display: flex; flex-direction: column; gap: 1px; }
+    .metric-lbl { color: var(--hint); font-size: 10.5px; }
+    .metric-val { font-weight: 600; color: var(--text); }
+    .stock-footer { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; justify-content: space-between; }
+    .tag-group { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    /* Bottom Sheet */
+    .sheet-mask {
+      position: fixed; inset: 0; z-index: 70; background: rgba(32, 33, 36, 0.42);
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .sheet-mask.open { display: flex; }
+    .sheet-panel {
+      width: 100%; max-width: 640px; max-height: 82vh; overflow-y: auto;
+      background: var(--surface); border-radius: 20px 20px 0 0;
+      padding: 14px 16px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 24px rgba(0,0,0,0.16);
+    }
+    .sheet-handle { width: 36px; height: 4px; border-radius: 99px; background: var(--border-strong); margin: 0 auto 12px; }
+    .sheet-title { display: flex; justify-content: space-between; align-items: center; font-size: 15.5px; font-weight: 600; margin-bottom: 12px; }
+    .sheet-sec { margin-bottom: 13px; }
+    .sheet-sec-lbl { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 7px; }
+    .opt-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+    .opt-btn {
+      padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border-strong);
+      background: var(--surface); color: var(--text); font-size: 12.5px; font-weight: 500; cursor: pointer;
+    }
+    .opt-btn.active { background: var(--primary-container); color: var(--on-primary-container); border-color: var(--primary); font-weight: 600; }
+    .sort-option {
+      width: 100%; text-align: left; padding: 11px 13px; border-radius: 11px; border: none;
+      background: transparent; color: var(--text); font-size: 14px; font-weight: 500;
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+    }
+    .sort-option.active { background: var(--surface-tint); color: var(--primary); font-weight: 600; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 7px 4px calc(7px + env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 500; padding: 0; cursor: pointer;
+    }
+    .nav-pill {
+      width: 54px; height: 28px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s ease;
+    }
+    .nav-btn.active { color: var(--text); font-weight: 600; }
+    .nav-btn.active .nav-pill { background: var(--primary-container); color: var(--on-primary-container); }
+    .nav-btn svg { width: 19px; height: 19px; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Strategy Screener Studio */
+    .cond-row { display: grid; grid-template-columns: 1.4fr 0.65fr 0.9fr auto; gap: 6px; align-items: center; margin-bottom: 7px; }
+    .preset-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+    .preset-chip {
+      background: var(--surface-tint); color: var(--primary); border: none;
+      border-radius: 8px; padding: 5px 10px; font-size: 11.5px; font-weight: 500; cursor: pointer;
+    }
+    .strat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card);
+      padding: 13px 14px; margin-bottom: 10px;
+    }
+    .strat-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .hit-jump-btn {
+      border: none; border-radius: var(--radius-pill); padding: 6px 12px;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+      display: inline-flex; align-items: center; gap: 3px;
+    }
+    .hit-jump-btn:active { transform: scale(0.96); }
+    .hit-jump-btn.has-hits { background: var(--primary); color: #fff; box-shadow: 0 1px 4px rgba(26, 115, 232, 0.28); }
+    .hit-jump-btn.zero-hits { background: var(--surface-var); color: var(--muted); }
+    .hit-jump-btn.paused { background: var(--up-bg); color: var(--up); }
+
+    .hit-preview-row {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; padding-top: 9px;
+      border-top: 1px solid var(--surface-var); align-items: center;
+    }
+    .hit-preview-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 4px 9px; font-size: 12px; cursor: pointer;
+    }
+    .hit-preview-pill:active { background: var(--surface-tint); }
+    .cond-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .cond-pill { background: var(--surface-var); color: var(--text); font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 7px; }
+    .section-label { font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 12px 4px 7px; }
+    .empty-state { text-align: center; padding: 28px 16px; color: var(--muted); font-size: 13px; }
+
+    /* ============================================================
+       同花顺 / 开盘红 Style Stock Detail & Professional K-Line Page
+       ============================================================ */
+    .detail-page {
+      position: fixed; inset: 0; z-index: 60;
+      background: #f5f6f8; display: none; flex-direction: column;
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+    }
+    .detail-page.open { display: flex; }
+    .ths-header {
+      position: sticky; top: 0; z-index: 10;
+      background: #ffffff; border-bottom: 1px solid #ebedf0;
+      padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .ths-title-wrap { display: flex; align-items: center; gap: 4px; min-width: 0; }
+    .ths-name { font-weight: 700; font-size: 16px; color: var(--text); line-height: 1.2; }
+    .ths-code { font-size: 11px; color: var(--muted); }
+    .ths-body { width: 100%; max-width: 1080px; margin: 0 auto; padding-bottom: 24px; }
+
+    /* Quote Hero Block (同花顺 / 开盘红 compact high-density) */
+    .ths-quote-block {
+      background: #ffffff; padding: 12px 14px; border-bottom: 1px solid #ebedf0;
+      display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center;
+    }
+    .ths-price-col { min-width: 116px; }
+    .ths-big-price { font-size: 29px; font-weight: 700; line-height: 1.08; letter-spacing: -0.6px; }
+    .ths-chg-row { display: flex; gap: 7px; font-size: 12.5px; font-weight: 600; margin-top: 4px; }
+    .ths-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 8px;
+      font-size: 11px;
+    }
+    .ths-kv { display: flex; flex-direction: column; gap: 1px; }
+    .ths-k { color: #86909c; font-size: 10.5px; }
+    .ths-v { font-weight: 600; color: var(--text); font-size: 11.5px; }
+
+    /* Period Tabs (分时 | 日K | 周K | 月K + 30日/60日/120日) */
+    .ths-chart-box { background: #ffffff; margin-top: 8px; border-top: 1px solid #ebedf0; border-bottom: 1px solid #ebedf0; }
+    .ths-period-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid #f0f1f3; padding: 0 10px; height: 40px;
+    }
+    .ths-tabs { display: flex; align-items: stretch; height: 100%; gap: 4px; }
+    .ths-tab {
+      border: none; background: transparent; color: #5f6368;
+      font-size: 13px; font-weight: 500; padding: 0 11px; cursor: pointer;
+      position: relative; display: inline-flex; align-items: center;
+    }
+    .ths-tab.active { color: var(--up); font-weight: 700; }
+    .ths-tab.active::after {
+      content: ""; position: absolute; left: 10px; right: 10px; bottom: 0;
+      height: 2.5px; border-radius: 2px; background: var(--up);
+    }
+    .ths-zoom-group { display: flex; align-items: center; gap: 4px; }
+    .ths-zoom-btn {
+      border: 1px solid #e5e7eb; background: #f8f9fa; color: #5f6368;
+      border-radius: 6px; padding: 3px 7px; font-size: 11px; font-weight: 500; cursor: pointer;
+    }
+    .ths-zoom-btn.active { background: #eef3fd; color: var(--primary); border-color: #c2d7fa; font-weight: 600; }
+
+    .ths-ma-strip {
+      display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 6px 12px 4px;
+      font-size: 11px; background: #ffffff; color: #5f6368;
+    }
+    .ths-canvas-wrap {
+      position: relative; width: 100%; height: 56vh; min-height: 365px; max-height: 600px;
+      touch-action: none; user-select: none; background: #ffffff;
+    }
+    .ths-canvas-wrap.expanded { height: 76vh; min-height: 460px; max-height: 820px; }
+    #detailChartCanvas { width: 100%; height: 100%; display: block; }
+
+    /* Sub-indicator Switcher (MACD | KDJ | RSI) */
+    .ths-ind-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 12px 8px; border-top: 1px solid #f0f1f3; background: #fafbfc;
+    }
+    .ths-ind-tabs { display: flex; gap: 6px; }
+    .ths-ind-btn {
+      border: none; background: transparent; color: #5f6368;
+      font-size: 12px; font-weight: 500; padding: 3px 9px; border-radius: 6px; cursor: pointer;
+    }
+    .ths-ind-btn.active { background: #ffffff; color: var(--primary); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+    /* Floating Crosshair Tooltip */
+    .ths-tooltip {
+      position: absolute; top: 6px; left: 10px; z-index: 8; pointer-events: none;
+      background: rgba(31, 35, 41, 0.88); color: #ffffff; border-radius: 8px;
+      padding: 6px 9px; font-size: 11px; line-height: 1.5; display: none;
+      backdrop-filter: blur(4px); min-width: 140px;
+    }
+    .ths-tooltip.show { display: block; }
+
+    /* Strategy Checkup Card (开盘红风格策略体检) */
+    .checkup-wrap { padding: 10px 12px 0; }
+    .checkup-strat {
+      background: #ffffff; border: 1px solid var(--border); border-radius: 13px;
+      padding: 12px 13px; margin-bottom: 9px;
+    }
+    .checkup-cond-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-top: 9px; }
+    .checkup-cond {
+      background: #f8f9fa; border: 1px solid #ebedf0; border-radius: 9px; padding: 7px 9px; font-size: 11.5px;
+    }
+    .checkup-cond.pass { background: var(--down-bg); border-color: #bfead2; }
+  
+    /* v2.1 AI Strategy Architect Styles */
+    .ai-engine-pill { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:600; cursor:pointer; border:1px solid var(--border); background:var(--bg); color:var(--primary); white-space:nowrap; }
+    .ai-engine-pill.llm-ready { background:#e8f0fe; border-color:#c6dafc; color:#1a73e8; }
+    .ai-engine-dot { width:7px; height:7px; border-radius:50%; background:#9aa0a6; }
+    .ai-engine-pill.llm-ready .ai-engine-dot { background:#188038; }
+    .ai-loading-bar { display:none; align-items:center; gap:8px; margin-top:10px; padding:9px 12px; border-radius:10px; background:#e8f0fe; color:#1967d2; font-size:12.5px; font-weight:500; }
+    .ai-spinner { width:14px; height:14px; border:2px solid #aecbfa; border-top-color:#1a73e8; border-radius:50%; animation:vspin 0.8s linear infinite; flex-shrink:0; }
+    @keyframes vspin { to { transform:rotate(360deg); } }
+    .blueprint-box { background:#f8faff; border:1px solid #d2e3fc; border-radius:11px; padding:10px 12px; margin-bottom:10px; }
+    .blueprint-meta { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
+    .style-tag { font-size:11px; font-weight:600; padding:2px 8px; border-radius:999px; background:#e8f0fe; color:#1967d2; }
+    .src-tag { font-size:10.5px; font-weight:500; padding:2px 7px; border-radius:999px; background:#f1f3f4; color:#5f6368; }
+    .src-tag.llm { background:#e6f4ea; color:#137333; }
+    .blueprint-logic { font-size:12px; color:#3c4043; line-height:1.55; }
+    .blueprint-risk { font-size:11.5px; color:#b06000; background:#fef7e0; border-radius:8px; padding:6px 9px; margin-top:7px; line-height:1.45; }
+    .dim-badge { display:inline-block; font-size:10.5px; font-weight:600; padding:1px 6px; border-radius:5px; white-space:nowrap; }
+    .dim-trend { background:#e8f0fe; color:#1967d2; }
+    .dim-momentum { background:#f3e8fd; color:#7627bb; }
+    .dim-capital { background:#fce8e6; color:#c5221f; }
+    .dim-fundamental { background:#e6f4ea; color:#137333; }
+    .cond-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px 9px; margin-bottom:7px; }
+    .cond-card-top { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px; }
+    .cond-rationale { font-size:11px; color:var(--muted); margin-top:5px; line-height:1.4; }
+    .provider-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:10px; }
+    .provider-btn { padding:7px 6px; border-radius:9px; border:1px solid var(--border); background:var(--surface); font-size:12px; font-weight:500; cursor:pointer; text-align:center; color:var(--text); }
+    .provider-btn.active { border-color:var(--primary); background:#e8f0fe; color:var(--primary); font-weight:600; }
+    .cfg-field { margin-bottom:9px; }
+    .cfg-field label { display:block; font-size:11.5px; color:var(--muted); margin-bottom:3px; font-weight:500; }
+    .strat-logic-preview { font-size:11.5px; color:#3c4043; background:#f8f9fa; border-left:2.5px solid #1a73e8; padding:5px 8px; border-radius:0 7px 7px 0; margin-top:7px; line-height:1.45; }
+
+  
+    /* v2.2 System Back Toast */
+    .vanta-toast {
+      position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%) translateY(10px);
+      background: rgba(32, 33, 36, 0.92); color: #fff; font-size: 13px; font-weight: 500;
+      padding: 9px 18px; border-radius: 999px; z-index: 9999; pointer-events: none;
+      opacity: 0; transition: opacity 0.18s ease, transform 0.18s ease;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); white-space: nowrap;
+    }
+    .vanta-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="logo">V</div>
+        <div style="min-width:0">
+          <div class="brand-title">
+            <span>Vanta</span>
+            <span id="connBadge" class="chip-badge chip-live">盘中实时</span>
+          </div>
+          <div id="connSub" class="brand-sub">正在同步最新行情...</div>
+        </div>
+      </div>
+      <button id="refreshBtn" class="btn btn-tonal btn-sm" onclick="handleTopRefreshClick()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        <span>刷新扫描</span>
+      </button>
+    </div>
+    <div id="indicesBar" class="idx-scroll">
+      <div class="idx-card"><span class="idx-name">上证指数</span><div class="idx-val-row"><span class="idx-val">--</span></div></div>
+      <div class="idx-card"><span class="idx-name">深证成指</span><div class="idx-val-row"><span class="idx-val">--</span></div></div>
+      <div class="idx-card"><span class="idx-name">创业板指</span><div class="idx-val-row"><span class="idx-val">--</span></div></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="scanProgressBar" class="scan-bar" style="display:none;">
+      <span id="scanProgressText">正在扫描全市场数据...</span>
+      <span class="mono" style="font-weight:600;">扫描中</span>
+    </div>
+    <div id="errorBanner" class="alert-box" style="display:none;"></div>
+
+    <!-- TAB 1 (HERO): AI 策略选股器 -->
+    <section id="tab-strategy" class="tab-panel active">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <div>
+            <div style="font-weight:700; font-size:15.5px;">AI 策略工坊 · 思路转指标体系</div>
+            <div class="muted" style="font-size:11.5px; margin-top:1px;">你只需写投资思路，自动生成专业四维技术指标体系</div>
+          </div>
+          <button id="aiEnginePill" class="ai-engine-pill" onclick="openAiConfigSheet()">
+            <span class="ai-engine-dot"></span>
+            <span id="aiEnginePillText">内置投研引擎 · 接入大模型</span>
+          </button>
+        </div>
+        <div class="preset-chips">
+          <button class="preset-chip" onclick="applyPreset('找前期跌透了、最近开始温和放量企稳、主力资金悄悄吸筹、基本面不要太差的中盘股')">超跌企稳·主力吸筹</button>
+          <button class="preset-chip" onclick="applyPreset('帮我抓趋势加速的主升浪龙头，要均线多头强势、有大资金推动、换手充分且估值别太离谱')">主升浪·资金加速</button>
+          <button class="preset-chip" onclick="applyPreset('找低估绩优白马股，股价回踩20日线获得支撑、5日线开始拐头向上、准备二次启动')">回踩支撑·稳健低吸</button>
+          <button class="preset-chip" onclick="applyPreset('技术面出现三金叉共振，主力资金大幅净流入，且每股收益优秀的成长股')">三金叉·业绩共振</button>
+        </div>
+        <textarea id="thesisInput" rows="3" placeholder="用自己的话写投资思路，例如：找前期跌透了、最近开始放量企稳、主力资金悄悄吸筹、基本面不差的中盘股"></textarea>
+        <div style="display:flex; gap:8px; margin-top:9px;">
+          <button id="aiGenerateBtn" class="btn btn-filled" style="flex:1.45;" onclick="generateIndicatorSystem()">AI 生成专业指标体系</button>
+          <button class="btn" style="flex:0.65;" onclick="addEmptyCondition()">+ 手动指标</button>
+        </div>
+        <div id="aiLoadingBar" class="ai-loading-bar">
+          <span class="ai-spinner"></span>
+          <span id="aiLoadingText">正在将你的投资思路转译为专业技术指标体系...</span>
+        </div>
+
+        <div id="draftBox" style="margin-top:13px; display:none; padding-top:12px; border-top:1px solid var(--border);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span id="draftTitleLabel" style="font-weight:700; font-size:13.5px; color:var(--primary);">已生成专业筛选指标体系</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-sm" onclick="generateIndicatorSystem()">重新生成</button>
+              <button class="btn btn-sm" onclick="cancelDraft()">取消</button>
+            </div>
+          </div>
+          <div id="draftBlueprint" class="blueprint-box" style="display:none;"></div>
+          <div style="margin-bottom:9px;">
+            <label class="muted" style="font-size:11.5px;">策略名称</label>
+            <input id="draftName" class="input" style="margin-top:3px;" />
+          </div>
+          <div id="draftConditions"></div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button class="btn btn-sm" style="flex:0.42;" onclick="addEmptyCondition()">+ 补充指标</button>
+            <button class="btn btn-filled" style="flex:1;" onclick="saveDraftStrategy()">确认指标体系并全市场选股</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin: 12px 4px 7px;">
+        <div class="section-label" style="margin:0;">我的策略筛选器（点「命中」看清单）</div>
+      </div>
+      <div id="scanDiagBox" style="font-size:11.5px; color:var(--muted); background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:7px 11px; margin-bottom:9px; display:none;"></div>
+      <div id="strategyList"></div>
+    </section>
+
+    <!-- TAB 2: 行情清单 & 多维筛选 -->
+    <section id="tab-market" class="tab-panel">
+      <div class="search-wrap">
+        <div class="search-pill">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5f6368" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="globalSearch" type="text" inputmode="search" placeholder="搜索股票代码、名称或拼音（如 600519）" autocomplete="off" />
+          <button id="searchClearBtn" class="search-clear" onclick="clearSearch()" aria-label="清空">×</button>
+        </div>
+        <div id="searchDropdown" class="search-results"></div>
+      </div>
+
+      <div class="scope-tabs" id="scopeTabs">
+        <button class="scope-tab active" data-scope="strategy" onclick="setScope('strategy')">
+          <span>策略命中</span><span id="cntHit" class="scope-count mono">0</span>
+        </button>
+        <button class="scope-tab" data-scope="all" onclick="setScope('all')">
+          <span>全市场</span><span id="cntAll" class="scope-count mono">0</span>
+        </button>
+        <button class="scope-tab" data-scope="watched" onclick="setScope('watched')">
+          <span>自选</span><span id="cntWatch" class="scope-count mono">0</span>
+        </button>
+      </div>
+
+      <div id="strategySubbar" class="strat-subbar" style="display:none;"></div>
+
+      <div class="toolbar-row">
+        <div class="toolbar-left">
+          <button id="sortTriggerBtn" class="tool-btn" onclick="openSortSheet()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="18" x2="9" y2="18"/></svg>
+            <span id="sortBtnLabel">主力净流入 高→低</span>
+          </button>
+          <button id="filterTriggerBtn" class="tool-btn" onclick="openFilterSheet()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            <span id="filterBtnLabel">筛选</span>
+          </button>
+        </div>
+        <span id="listCountStat" class="muted mono" style="font-size:12px; white-space:nowrap;">共 0 只</span>
+      </div>
+
+      <div id="activeStrategyBanner" class="active-banner" style="display:none;"></div>
+      <div id="activeFilterTags" class="active-tags" style="display:none;"></div>
+      <div id="stockList"><div class="empty-state">正在同步行情与策略数据...</div></div>
+    </section>
+
+    <!-- TAB 3: 我的自选池 & 策略异动 -->
+    <section id="tab-watchlist" class="tab-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:9px;">
+        <div class="section-label" style="margin:0;">我的自选股池（实时策略监控）</div>
+        <button class="btn btn-sm btn-tonal" onclick="switchTab('market'); document.getElementById('globalSearch').focus();">+ 添加自选</button>
+      </div>
+      <div id="watchlistContainer"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin: 16px 4px 8px;">
+        <div class="section-label" style="margin:0;">近期策略命中异动</div>
+        <button class="btn btn-sm" onclick="clearSignals()">清空</button>
+      </div>
+      <div id="signalList"></div>
+    </section>
+
+    <!-- TAB 4: 设置 -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="section-label" style="margin-top:2px;">AI 大模型引擎（思路 → 指标体系）</div>
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <div style="min-width:0;">
+          <div style="font-weight:600;">策略转译大模型</div>
+          <div id="settingsAiSummary" class="muted" style="font-size:12px; margin-top:2px;">当前使用内置专业投研语义引擎（点击可接入 DeepSeek / 智谱 / 千问 / Gemini）</div>
+        </div>
+        <button class="btn btn-tonal btn-sm" onclick="openAiConfigSheet()">配置模型</button>
+      </div>
+
+      <div class="section-label">显示与习惯</div>
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-weight:600;">涨跌配色</div>
+          <div class="muted" style="font-size:12px; margin-top:2px;">默认遵循 A 股红涨绿跌习惯</div>
+        </div>
+        <button id="colorModeBtn" class="btn btn-sm" onclick="toggleColorMode()">红涨绿跌</button>
+      </div>
+
+      <div class="section-label">数据与策略管理</div>
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <div style="font-weight:600;">财报与行情缓存</div>
+          <div id="cacheInfo" class="muted" style="font-size:12px; margin-top:2px;">已缓存财报 EPS 与自选配置</div>
+        </div>
+        <button class="btn btn-sm" onclick="clearEpsCache()">重置缓存</button>
+      </div>
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <div style="font-weight:600;">恢复默认策略模板</div>
+          <div class="muted" style="font-size:12px; margin-top:2px;">重新加载三金叉与主力抢筹内置策略</div>
+        </div>
+        <button class="btn btn-sm" onclick="restoreDefaultStrategies()">恢复默认</button>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:600; margin-bottom:4px;">关于 Vanta</div>
+        <div class="muted" style="font-size:12.5px;">
+          Vanta v2.2 · 支持大模型与内置投研双引擎，将自然语言投资思路转化为四维专业技术指标体系并全市场实盘选股。融合东方财富与腾讯财经多源行情、财报 EPS、多周期前复权 K 线（MA/VOL/MACD/KDJ/RSI）与三金叉智能选股，盘中即时与收盘复盘全覆盖。
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sort Bottom Sheet -->
+  <div id="sortSheet" class="sheet-mask" onclick="if(event.target===this) closeSortSheet()">
+    <div class="sheet-panel">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title"><span>排序方式</span><button class="icon-btn" onclick="closeSortSheet()">✕</button></div>
+      <div id="sortOptionsList"></div>
+    </div>
+  </div>
+
+  <!-- Filter Bottom Sheet -->
+  <div id="filterSheet" class="sheet-mask" onclick="if(event.target===this) closeFilterSheet()">
+    <div class="sheet-panel">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title"><span>多维条件筛选</span><button class="icon-btn" onclick="closeFilterSheet()">✕</button></div>
+      <div class="sheet-sec">
+        <div class="sheet-sec-lbl">所属板块</div>
+        <div class="opt-grid" id="filterBoardOpts">
+          <button class="opt-btn" data-val="all" onclick="setTempFilter('board','all')">全部板块</button>
+          <button class="opt-btn" data-val="main" onclick="setTempFilter('board','main')">沪深主板</button>
+          <button class="opt-btn" data-val="cyb" onclick="setTempFilter('board','cyb')">创业板</button>
+          <button class="opt-btn" data-val="kcb" onclick="setTempFilter('board','kcb')">科创板</button>
+          <button class="opt-btn" data-val="bj" onclick="setTempFilter('board','bj')">北交所</button>
+        </div>
+      </div>
+      <div class="sheet-sec">
+        <div class="sheet-sec-lbl">涨跌幅区间</div>
+        <div class="opt-grid" id="filterChgOpts">
+          <button class="opt-btn" data-val="all" onclick="setTempFilter('chg','all')">不限</button>
+          <button class="opt-btn" data-val="up" onclick="setTempFilter('chg','up')">上涨 (&gt;0%)</button>
+          <button class="opt-btn" data-val="strong" onclick="setTempFilter('chg','strong')">强势 (&gt;3%)</button>
+          <button class="opt-btn" data-val="down" onclick="setTempFilter('chg','down')">回调 (&lt;0%)</button>
+        </div>
+      </div>
+      <div class="sheet-sec">
+        <div class="sheet-sec-lbl">技术与基本面因子（可多选）</div>
+        <div class="opt-grid" id="filterFlagOpts">
+          <button class="opt-btn" data-flag="triple" onclick="toggleTempFlag('triple')">三金叉</button>
+          <button class="opt-btn" data-flag="bullAlign" onclick="toggleTempFlag('bullAlign')">均线多头排列</button>
+          <button class="opt-btn" data-flag="ma5Up" onclick="toggleTempFlag('ma5Up')">5日均线上移</button>
+          <button class="opt-btn" data-flag="inflowPos" onclick="toggleTempFlag('inflowPos')">主力净流入 &gt; 0</button>
+          <button class="opt-btn" data-flag="inflow5000" onclick="toggleTempFlag('inflow5000')">主力 &gt; 5000万</button>
+          <button class="opt-btn" data-flag="epsGood" onclick="toggleTempFlag('epsGood')">绩优 EPS &gt; 0.69</button>
+          <button class="opt-btn" data-flag="noST" onclick="toggleTempFlag('noST')">排除 ST</button>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:14px;">
+        <button class="btn" style="flex:0.42;" onclick="resetFiltersInSheet()">重置</button>
+        <button id="applyFilterBtn" class="btn btn-filled" style="flex:1;" onclick="applyFilterSheet()">查看 0 只标的</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Model Config Bottom Sheet -->
+  <div id="aiConfigSheet" class="sheet-mask" onclick="if(event.target===this) closeAiConfigSheet()">
+    <div class="sheet-panel">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">
+        <span>配置策略转译大模型</span>
+        <button class="icon-btn" onclick="closeAiConfigSheet()">✕</button>
+      </div>
+      <div class="muted" style="font-size:12px; margin-bottom:10px; line-height:1.5;">
+        配置任意大模型 API Key 后，输入口语化投资思路即可由大模型深度推理并生成四维专业技术指标体系。未配置时自动使用内置专业投研引擎。
+      </div>
+      <div class="provider-grid" id="aiProviderGrid">
+        <button class="provider-btn" data-p="deepseek" onclick="selectAiProvider('deepseek')">DeepSeek</button>
+        <button class="provider-btn" data-p="zhipu" onclick="selectAiProvider('zhipu')">智谱 GLM</button>
+        <button class="provider-btn" data-p="qwen" onclick="selectAiProvider('qwen')">通义千问</button>
+        <button class="provider-btn" data-p="kimi" onclick="selectAiProvider('kimi')">Kimi</button>
+        <button class="provider-btn" data-p="siliconflow" onclick="selectAiProvider('siliconflow')">硅基流动</button>
+        <button class="provider-btn" data-p="gemini" onclick="selectAiProvider('gemini')">Gemini</button>
+      </div>
+      <div class="cfg-field">
+        <label>API 接口地址 (Endpoint URL)</label>
+        <input id="aiEndpointInput" class="input mono" style="font-size:12px;" placeholder="https://api.deepseek.com/v1/chat/completions" />
+      </div>
+      <div class="cfg-field">
+        <label>模型名称 (Model)</label>
+        <input id="aiModelInput" class="input mono" style="font-size:12.5px;" placeholder="deepseek-chat" />
+      </div>
+      <div class="cfg-field">
+        <label>API Key（仅保存在本机，不上传第三方）</label>
+        <div style="display:flex; gap:6px;">
+          <input id="aiKeyInput" class="input mono" type="password" style="flex:1; font-size:12.5px;" placeholder="输入 sk-... 或 API Key" />
+          <button class="btn btn-sm" onclick="toggleAiKeyVis()">显示</button>
+        </div>
+      </div>
+      <div id="aiTestResult" style="font-size:12px; margin:6px 0 10px; display:none; padding:7px 10px; border-radius:8px;"></div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-sm" style="flex:0.55;" onclick="testAiConnection()">测试连通性</button>
+        <button class="btn btn-sm" style="flex:0.45;" onclick="clearAiConfig()">用内置引擎</button>
+        <button class="btn btn-filled" style="flex:1;" onclick="saveAiConfig()">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       同花顺 / 开盘红 Style Full-Screen Stock Detail & K-Line Page
+       ======================================================== -->
+  <div id="stockDetailPage" class="detail-page">
+    <div class="ths-header">
+      <div class="ths-title-wrap">
+        <button class="icon-btn" onclick="closeStockDetail()" aria-label="返回">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </button>
+        <div style="min-width:0;">
+          <div id="detailTitle" class="ths-name">--</div>
+          <div id="detailCodeSub" class="ths-code mono">--</div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:5px;">
+        <button class="icon-btn" onclick="refreshCurrentDetail()" title="刷新K线" aria-label="刷新">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        </button>
+        <button id="detailWatchBtn" class="btn btn-filled btn-sm" onclick="toggleDetailWatch()">+ 加自选</button>
+      </div>
+    </div>
+
+    <div class="ths-body">
+      <!-- High-Density Quote Hero -->
+      <div class="ths-quote-block">
+        <div class="ths-price-col mono">
+          <div id="detailPrice" class="ths-big-price">--</div>
+          <div id="detailChgRow" class="ths-chg-row">
+            <span id="detailChgAmt">--</span>
+            <span id="detailChgPct">--</span>
+          </div>
+        </div>
+        <div class="ths-grid mono">
+          <div class="ths-kv"><span class="ths-k">今开</span><span id="dOpen" class="ths-v">--</span></div>
+          <div class="ths-kv"><span class="ths-k">最高</span><span id="dHigh" class="ths-v">--</span></div>
+          <div class="ths-kv"><span class="ths-k">最低</span><span id="dLow" class="ths-v">--</span></div>
+          <div class="ths-kv"><span class="ths-k">换手率</span><span id="dTurn" class="ths-v">--</span></div>
+          <div class="ths-kv"><span class="ths-k">主力净额</span><span id="dFlow" class="ths-v">--</span></div>
+          <div class="ths-kv"><span class="ths-k">成交额</span><span id="dAmt" class="ths-v">--</span></div>
+          <div class="ths-kv"><span class="ths-k">量比</span><span id="dLb" class="ths-v">--</span></div>
+          <div class="ths-kv"><span class="ths-k">EPS/PE</span><span id="dEpsPe" class="ths-v">--</span></div>
+        </div>
+      </div>
+
+      <!-- 同花顺 / 开盘红 Chart Shell -->
+      <div class="ths-chart-box">
+        <div class="ths-period-bar">
+          <div class="ths-tabs" id="chartPeriodTabs">
+            <button class="ths-tab" data-mode="intraday" onclick="setChartPeriod('intraday')">分时</button>
+            <button class="ths-tab active" data-mode="day" onclick="setChartPeriod('day')">日K</button>
+            <button class="ths-tab" data-mode="week" onclick="setChartPeriod('week')">周K</button>
+            <button class="ths-tab" data-mode="month" onclick="setChartPeriod('month')">月K</button>
+          </div>
+          <div class="ths-zoom-group" id="klineZoomGroup">
+            <button class="ths-zoom-btn active" data-bars="30" onclick="setKlineBars(30)">30日</button>
+            <button class="ths-zoom-btn" data-bars="60" onclick="setKlineBars(60)">60日</button>
+            <button class="ths-zoom-btn" data-bars="120" onclick="setKlineBars(120)">120日</button>
+            <button id="detailExpandBtn" class="ths-zoom-btn" onclick="toggleChartExpand()">放大</button>
+          </div>
+        </div>
+
+        <div id="maStrip" class="ths-ma-strip mono">正在加载 K 线数据...</div>
+
+        <div id="chartCanvasWrap" class="ths-canvas-wrap">
+          <div id="chartTooltip" class="ths-tooltip mono"></div>
+          <canvas id="detailChartCanvas"></canvas>
+        </div>
+
+        <div class="ths-ind-bar" id="subIndBar">
+          <div class="ths-ind-tabs">
+            <button class="ths-ind-btn active" data-ind="macd" onclick="setSubIndicator('macd')">MACD</button>
+            <button class="ths-ind-btn" data-ind="kdj" onclick="setSubIndicator('kdj')">KDJ</button>
+            <button class="ths-ind-btn" data-ind="rsi" onclick="setSubIndicator('rsi')">RSI</button>
+          </div>
+          <span id="klineSrcHint" class="muted mono" style="font-size:10.5px;">前复权</span>
+        </div>
+      </div>
+
+      <!-- 开盘红风格：我的策略逐条体检报告 -->
+      <div class="checkup-wrap">
+        <div class="section-label" style="margin-top:4px;">策略命中体检报告</div>
+        <div id="strategyCheckupBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Material 3 Bottom Navigation Bar -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="strategy" onclick="switchTab('strategy')">
+      <div class="nav-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </div>
+      <span>选股</span>
+    </button>
+    <button class="nav-btn" data-tab="market" onclick="switchTab('market')">
+      <div class="nav-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+      </div>
+      <span>行情</span>
+    </button>
+    <button class="nav-btn" data-tab="watchlist" onclick="switchTab('watchlist')">
+      <div class="nav-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </div>
+      <span>自选</span>
+    </button>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+      <div class="nav-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </div>
+      <span>设置</span>
+    </button>
+  </nav>
+
+  <script>
+    // ---------- Native Android HTTP Bridge (with 10s hard timeout) ----------
+    const _nativePending = {};
+    let _reqSeq = 1;
+
+    function b64DecodeUtf8(b64) {
+      if (!b64) return "";
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder("utf-8").decode(bytes);
+    }
+
+    window.__vantaNativeCb = function(reqId, b64Res, b64Err) {
+      const cb = _nativePending[reqId];
+      if (!cb) return;
+      delete _nativePending[reqId];
+      const err = b64DecodeUtf8(b64Err);
+      const res = b64DecodeUtf8(b64Res);
+      if (err) cb.reject(new Error(err));
+      else cb.resolve(res);
+    };
+
+    function nativeGet(url, referer = "", charset = "UTF-8") {
+      if (window.VantaNative && typeof window.VantaNative.fetchAsync === "function") {
+        return new Promise((resolve, reject) => {
+          const id = "r" + (_reqSeq++);
+          const timer = setTimeout(() => {
+            if (_nativePending[id]) {
+              delete _nativePending[id];
+              reject(new Error("请求超时(10s)"));
+            }
+          }, 10000);
+          _nativePending[id] = {
+            resolve: (v) => { clearTimeout(timer); resolve(v); },
+            reject: (e) => { clearTimeout(timer); reject(e); }
+          };
+          window.VantaNative.fetchAsync(id, url, referer, charset);
+        });
+      }
+      return fetch(url).then(r => {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.text();
+      });
+    }
+
+    function nativePost(url, bodyObj, authHeader = "") {
+      const payload = typeof bodyObj === "string" ? bodyObj : JSON.stringify(bodyObj);
+      if (window.VantaNative && typeof window.VantaNative.postAsync === "function") {
+        return new Promise((resolve, reject) => {
+          const id = "p" + (_reqSeq++);
+          const timer = setTimeout(() => {
+            if (_nativePending[id]) {
+              delete _nativePending[id];
+              reject(new Error("大模型响应超时(38s)"));
+            }
+          }, 38000);
+          _nativePending[id] = {
+            resolve: (v) => { clearTimeout(timer); resolve(v); },
+            reject: (e) => { clearTimeout(timer); reject(e); }
+          };
+          window.VantaNative.postAsync(id, url, payload, authHeader || "");
+        });
+      }
+      const headers = { "Content-Type": "application/json" };
+      if (authHeader) headers["Authorization"] = authHeader;
+      return fetch(url, { method: "POST", headers, body: payload }).then(async r => {
+        const txt = await r.text();
+        if (!r.ok) throw new Error("HTTP " + r.status + " · " + txt.slice(0, 180));
+        return txt;
+      });
+    }
+
+    // ---------- Constants & Persistence ----------
+    const DEFAULT_WATCHLIST = [
+      "600519", "300750", "002594", "688981", "300059",
+      "688256", "600036", "601138", "601899", "002230"
+    ];
+    const DEFAULT_STRATEGIES = [
+      {
+        id: "str-triple-golden-core",
+        name: "三金叉 · 主力流入 · 绩优策略",
+        thesis: "三金叉（均线/均量/MACD金叉），主力资金净流入大于5000万，5日均线上移，每股收益大于0.69元。",
+        enabled: true,
+        conditions: [
+          { field: "tripleGoldenCross", op: ">=", value: 1 },
+          { field: "mainNetInflow", op: ">", value: 5000 },
+          { field: "ma5Slope", op: ">", value: 0 },
+          { field: "eps", op: ">", value: 0.69 },
+        ],
+      },
+      {
+        id: "str-main-inflow-active",
+        name: "主力抢筹 · 放量趋势策略",
+        thesis: "主力资金净流入大于5000万，5日均线上移，量比大于1.3，换手率大于3%。",
+        enabled: true,
+        conditions: [
+          { field: "mainNetInflow", op: ">", value: 5000 },
+          { field: "ma5Slope", op: ">", value: 0 },
+          { field: "volumeRatio", op: ">=", value: 1.3 },
+          { field: "turnover", op: ">=", value: 3 },
+        ],
+      },
+    ];
+
+    const DIM_META = {
+      trend: { label: "趋势形态", cls: "dim-trend" },
+      momentum: { label: "量价动量", cls: "dim-momentum" },
+      capital: { label: "资金博弈", cls: "dim-capital" },
+      fundamental: { label: "估值基本面", cls: "dim-fundamental" },
+    };
+    const FIELDS = [
+      { key: "bullAlign", label: "均线多头排列 (1=满足)", unit: "", dim: "trend" },
+      { key: "maGoldenCross", label: "均线金叉 MA5/10 (1=满足)", unit: "", dim: "trend" },
+      { key: "ma5Slope", label: "5日均线斜率 (上移>0)", unit: "%", dim: "trend" },
+      { key: "aboveMa5", label: "偏离5日线", unit: "%", dim: "trend" },
+      { key: "aboveMa20", label: "偏离20日线", unit: "%", dim: "trend" },
+      { key: "aboveMa60", label: "偏离60日线", unit: "%", dim: "trend" },
+      { key: "tripleGoldenCross", label: "三金叉共振 (1=满足)", unit: "", dim: "momentum" },
+      { key: "volGoldenCross", label: "均量金叉 VMA5/10 (1=满足)", unit: "", dim: "momentum" },
+      { key: "macdGoldenCross", label: "MACD金叉 (1=满足)", unit: "", dim: "momentum" },
+      { key: "macdAboveZero", label: "MACD零轴上方 (1=满足)", unit: "", dim: "momentum" },
+      { key: "kdjGoldenCross", label: "KDJ金叉 (1=满足)", unit: "", dim: "momentum" },
+      { key: "kdjOversold", label: "KDJ低位超卖 (1=满足)", unit: "", dim: "momentum" },
+      { key: "rsi6", label: "RSI(6) 强弱值", unit: "", dim: "momentum" },
+      { key: "volumeRatio", label: "量比", unit: "", dim: "momentum" },
+      { key: "turnover", label: "换手率", unit: "%", dim: "momentum" },
+      { key: "changePct", label: "涨跌幅", unit: "%", dim: "momentum" },
+      { key: "amount", label: "成交额", unit: "亿", dim: "momentum" },
+      { key: "mainNetInflow", label: "主力资金净流入", unit: "万", dim: "capital" },
+      { key: "mainInflowRatio", label: "主力净流入占比", unit: "%", dim: "capital" },
+      { key: "eps", label: "每股收益 (EPS)", unit: "元", dim: "fundamental" },
+      { key: "peTtm", label: "市盈率 (PE-TTM)", unit: "", dim: "fundamental" },
+      { key: "marketCap", label: "总市值", unit: "亿", dim: "fundamental" },
+    ];
+    const FIELD_MAP = Object.fromEntries(FIELDS.map(f => [f.key, f]));
+    const KLINE_FIELDS = new Set([
+      "tripleGoldenCross", "bullAlign", "maGoldenCross", "volGoldenCross",
+      "macdGoldenCross", "macdAboveZero", "kdjGoldenCross", "kdjOversold",
+      "rsi6", "ma5Slope", "volumeRatio", "aboveMa5", "aboveMa20", "aboveMa60"
+    ]);
+    const AI_PROVIDERS = {
+      deepseek: { name: "DeepSeek", endpoint: "https://api.deepseek.com/v1/chat/completions", model: "deepseek-chat", format: "openai" },
+      zhipu: { name: "智谱 GLM", endpoint: "https://open.bigmodel.cn/api/paas/v4/chat/completions", model: "glm-4-flash", format: "openai" },
+      qwen: { name: "通义千问", endpoint: "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions", model: "qwen-plus", format: "openai" },
+      kimi: { name: "Kimi", endpoint: "https://api.moonshot.cn/v1/chat/completions", model: "moonshot-v1-8k", format: "openai" },
+      siliconflow: { name: "硅基流动", endpoint: "https://api.siliconflow.cn/v1/chat/completions", model: "Qwen/Qwen2.5-7B-Instruct", format: "openai" },
+      gemini: { name: "Gemini", endpoint: "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", model: "gemini-2.5-flash", format: "gemini" },
+    };
+
+    const SORT_OPTIONS = [
+      { key: "mainNetInflow", label: "主力净流入 高→低" },
+      { key: "matched", label: "策略命中优先" },
+      { key: "changePctDesc", label: "涨跌幅 高→低" },
+      { key: "changePctAsc", label: "涨跌幅 低→高" },
+      { key: "turnover", label: "换手率 高→低" },
+      { key: "amount", label: "成交额 高→低" },
+      { key: "eps", label: "每股收益 高→低" },
+      { key: "peAsc", label: "市盈率 低→高" },
+    ];
+    const FLAG_LABELS = {
+      triple: "三金叉", bullAlign: "多头排列", ma5Up: "5日均线上移",
+      inflowPos: "主力净流入>0", inflow5000: "主力>5000万", epsGood: "EPS>0.69", noST: "排除ST",
+    };
+    const BOARD_LABELS = { all: "全部板块", main: "沪深主板", cyb: "创业板", kcb: "科创板", bj: "北交所" };
+    const CHG_LABELS = { all: "不限", up: "上涨(>0%)", strong: "强势(>3%)", down: "回调(<0%)" };
+
+    function loadJSON(key, fallback) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (_) { return fallback; }
+    }
+
+    const state = {
+      activeTab: "strategy",
+      lastTabBeforeJump: null,
+      lastBackTs: 0,
+      colorInvert: localStorage.getItem("vanta_color_invert") === "1",
+      watchlist: loadJSON("vanta_s_watchlist", DEFAULT_WATCHLIST),
+      strategies: loadJSON("vanta_s_strategies", DEFAULT_STRATEGIES),
+      signals: loadJSON("vanta_s_signals", []),
+      epsCache: loadJSON("vanta_s_eps", {}),
+      allStocks: {},
+      techCache: {},
+      klineCache: {}, // key: `${code}_${period}` -> { klines, src, ts }
+      prevMatches: {},
+      indices: [],
+      scope: "strategy",
+      activeStrategyId: null,
+      sortBy: "mainNetInflow",
+      filters: { board: "all", chg: "all", flags: [] },
+      tempFilters: { board: "all", chg: "all", flags: [] },
+      pageLimit: 80,
+      activeSource: "",
+      scanDiag: "",
+      lastTime: "",
+      lastError: "",
+      scanning: false,
+      aiConfig: loadJSON("vanta_ai_config", { provider: "deepseek", endpoint: "https://api.deepseek.com/v1/chat/completions", model: "deepseek-chat", apiKey: "" }),
+      editingStrategyId: null,
+      draftConditions: [],
+      draftMeta: null,
+      detailCode: null,
+      detailPeriod: "day", // 'intraday' | 'day' | 'week' | 'month'
+      subIndicator: "macd", // 'macd' | 'kdj' | 'rsi'
+      klineBars: 30, // DEFAULT 30 DAYS as requested!
+      detailData: null,
+      chartExpanded: false,
+      hoverIdx: -1,
+    };
+
+    function saveWatchlist() { localStorage.setItem("vanta_s_watchlist", JSON.stringify(state.watchlist)); }
+    function saveStrategies() { localStorage.setItem("vanta_s_strategies", JSON.stringify(state.strategies)); }
+    function saveSignals() { localStorage.setItem("vanta_s_signals", JSON.stringify(state.signals.slice(0, 80))); }
+    function saveEpsCache() {
+      try { localStorage.setItem("vanta_s_eps", JSON.stringify(state.epsCache)); } catch (_) {}
+      updateCacheInfo();
+    }
+    function clearEpsCache() {
+      state.epsCache = {};
+      state.klineCache = {};
+      state.techCache = {};
+      localStorage.removeItem("vanta_s_eps");
+      updateCacheInfo();
+      runFullStrategyScan(true);
+    }
+    function restoreDefaultStrategies() {
+      state.strategies = JSON.parse(JSON.stringify(DEFAULT_STRATEGIES));
+      saveStrategies();
+      renderStrategies();
+      runFullStrategyScan(true);
+    }
+    function updateCacheInfo() {
+      const n = Object.keys(state.epsCache).length;
+      const el = document.getElementById("cacheInfo");
+      if (el) el.textContent = `已缓存 ${n} 只股票财报 EPS · 自选 ${state.watchlist.length} 只`;
+    }
+
+    // ---------- Helpers ----------
+    function cleanCode(raw) {
+      const c = String(raw || "").replace(/^[a-zA-Z]+/, "").trim();
+      return c ? c.padStart(6, "0") : "";
+    }
+    function isAShareStock(code) {
+      return Boolean(code && code.length === 6 && /^(60[0135]|68[89]|00[0123]|30[01]|43|83|87|88|92)/.test(code));
+    }
+    function getBoardKey(code) {
+      if (/^68[89]/.test(code)) return "kcb";
+      if (/^30[01]/.test(code)) return "cyb";
+      if (/^(43|83|87|88|92)/.test(code)) return "bj";
+      return "main";
+    }
+    function getBoardTag(code) {
+      const k = getBoardKey(code);
+      return k === "kcb" ? "科" : k === "cyb" ? "创" : k === "bj" ? "北" : (code.startsWith("6") ? "沪" : "深");
+    }
+    function prefixedSym(code) {
+      const c = cleanCode(code);
+      if (/^(43|83|87|88|92)/.test(c)) return "bj" + c;
+      if (c.startsWith("6") || c.startsWith("9")) return "sh" + c;
+      return "sz" + c;
+    }
+    function emSecid(code) {
+      const c = cleanCode(code);
+      return (c.startsWith("6") || c.startsWith("9") ? "1." : "0.") + c;
+    }
+    function num(v, d = 0) { const f = Number(v); return Number.isFinite(f) ? f : d; }
+    function bjNow() {
+      const now = new Date();
+      return new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 8 * 3600000);
+    }
+    function bjTimeStr() {
+      const d = bjNow();
+      return [d.getHours(), d.getMinutes(), d.getSeconds()].map(x => String(x).padStart(2, "0")).join(":");
+    }
+    function bjDateStr() {
+      const d = bjNow();
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+    function isTradingTime() {
+      const d = bjNow();
+      if (d.getDay() === 0 || d.getDay() === 6) return false;
+      const hm = d.getHours() * 100 + d.getMinutes();
+      return (hm >= 915 && hm <= 1135) || (hm >= 1255 && hm <= 1505);
+    }
+    function updateSessionBadge() {
+      const trading = isTradingTime();
+      const b = document.getElementById("connBadge");
+      if (b) {
+        b.textContent = trading ? "盘中实时" : "收盘复盘";
+        b.className = "chip-badge " + (trading ? "chip-live" : "chip-closed");
+      }
+      const h = document.getElementById("strategyModeHint");
+      if (h) h.textContent = trading ? "盘中即时选股" : "收盘复盘选股";
+    }
+    function tradingElapsedMinutes() {
+      const d = bjNow();
+      if (d.getDay() === 0 || d.getDay() === 6) return 240;
+      const m = d.getHours() * 60 + d.getMinutes();
+      if (m < 570) return 0;
+      if (m <= 690) return Math.max(5, m - 570);
+      if (m < 780) return 120;
+      if (m <= 900) return Math.min(240, 120 + (m - 780));
+      return 240;
+    }
+
+    function applyColorVars() {
+      const root = document.documentElement.style;
+      if (state.colorInvert) {
+        root.setProperty("--up", "#00a854"); root.setProperty("--up-bg", "#e6f7ee");
+        root.setProperty("--down", "#e53935"); root.setProperty("--down-bg", "#fdecec");
+        document.getElementById("colorModeBtn").textContent = "绿涨红跌";
+      } else {
+        root.setProperty("--up", "#e53935"); root.setProperty("--up-bg", "#fdecec");
+        root.setProperty("--down", "#00a854"); root.setProperty("--down-bg", "#e6f7ee");
+        document.getElementById("colorModeBtn").textContent = "红涨绿跌";
+      }
+    }
+    function toggleColorMode() {
+      state.colorInvert = !state.colorInvert;
+      localStorage.setItem("vanta_color_invert", state.colorInvert ? "1" : "0");
+      applyColorVars();
+    updateAiEngineUI();
+      renderAll();
+      if (state.detailData) drawDetailChart();
+    }
+    function fmtSign(v, suffix = "") {
+      if (v === null || v === undefined || isNaN(v)) return "--";
+      const n = Number(v);
+      return (n > 0 ? "+" : "") + n.toFixed(2) + suffix;
+    }
+    function fmtFlow(wan) {
+      if (wan === null || wan === undefined || isNaN(wan)) return "--";
+      const n = Number(wan);
+      if (Math.abs(n) >= 10000) return (n > 0 ? "+" : "") + (n / 10000).toFixed(2) + "亿";
+      return (n > 0 ? "+" : "") + n.toFixed(0) + "万";
+    }
+    function fmtVol(hands) {
+      const n = Number(hands || 0);
+      if (n >= 10000) return (n / 10000).toFixed(2) + "万手";
+      return Math.round(n) + "手";
+    }
+    function clsVal(v) { const n = Number(v || 0); return n > 0 ? "up" : n < 0 ? "down" : "muted"; }
+    function clsPrice(v, ref) { const a = Number(v || 0), b = Number(ref || 0); return a > b ? "up" : a < b ? "down" : ""; }
+    function deltaPillCls(v) { const n = Number(v || 0); return n > 0 ? "delta-up" : n < 0 ? "delta-down" : "delta-flat"; }
+    function esc(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
+    function setScanProgress(show, text = "") {
+      const bar = document.getElementById("scanProgressBar");
+      bar.style.display = show ? "flex" : "none";
+      if (text) document.getElementById("scanProgressText").textContent = text;
+    }
+
+    // ---------- Technical Indicator Engine (MA, VOL, MACD, KDJ, RSI, Triple GC) ----------
+    function computeTechnicals(bars) {
+      if (!bars || bars.length < 2) return null;
+      const todayStr = bjDateStr();
+      const elapsed = tradingElapsedMinutes();
+      const lastBar = bars[bars.length - 1];
+      const volSeries = bars.map(b => b.volume);
+      if (lastBar.date === todayStr && elapsed > 0 && elapsed < 240) {
+        volSeries[volSeries.length - 1] = lastBar.volume * (240 / elapsed);
+      }
+
+      const n = bars.length;
+      const ma = (arr, win) => arr.map((_, i) => {
+        const s = Math.max(0, i - win + 1);
+        let sum = 0; for (let k = s; k <= i; k++) sum += arr[k];
+        return sum / (i - s + 1);
+      });
+      const ema = (arr, span) => {
+        const alpha = 2 / (span + 1), out = [arr[0]];
+        for (let i = 1; i < arr.length; i++) out.push(alpha * arr[i] + (1 - alpha) * out[i - 1]);
+        return out;
+      };
+
+      const closes = bars.map(b => b.close);
+      const ma5 = ma(closes, 5), ma10 = ma(closes, 10), ma20 = ma(closes, 20), ma60 = ma(closes, 60);
+      const vma5 = ma(volSeries, 5), vma10 = ma(volSeries, 10);
+      const ema12 = ema(closes, 12), ema26 = ema(closes, 26);
+      const dif = ema12.map((v, i) => v - ema26[i]);
+      const dea = ema(dif, 9);
+      const macd = dif.map((v, i) => (v - dea[i]) * 2);
+
+      // KDJ (9, 3, 3)
+      const K = [], D = [], J = [];
+      let prevK = 50, prevD = 50;
+      for (let i = 0; i < n; i++) {
+        let lo9 = Infinity, hi9 = -Infinity;
+        for (let j = Math.max(0, i - 8); j <= i; j++) {
+          lo9 = Math.min(lo9, bars[j].low);
+          hi9 = Math.max(hi9, bars[j].high);
+        }
+        const rsv = hi9 > lo9 ? ((bars[i].close - lo9) / (hi9 - lo9) * 100) : 50;
+        const k = (2 / 3) * prevK + (1 / 3) * rsv;
+        const d = (2 / 3) * prevD + (1 / 3) * k;
+        prevK = k; prevD = d;
+        K.push(k); D.push(d); J.push(3 * k - 2 * d);
+      }
+
+      // RSI (6, 12, 24)
+      function calcRsi(period) {
+        const out = [50];
+        let avgGain = 0, avgLoss = 0;
+        for (let i = 1; i < n; i++) {
+          const diff = closes[i] - closes[i - 1];
+          const g = diff > 0 ? diff : 0, l = diff < 0 ? -diff : 0;
+          if (i <= period) {
+            avgGain += g / period; avgLoss += l / period;
+          } else {
+            avgGain = (avgGain * (period - 1) + g) / period;
+            avgLoss = (avgLoss * (period - 1) + l) / period;
+          }
+          out.push(avgLoss === 0 ? 100 : (100 - 100 / (1 + avgGain / avgLoss)));
+        }
+        return out;
+      }
+      const rsi6 = calcRsi(6), rsi12 = calcRsi(12), rsi24 = calcRsi(24);
+
+      function recentGC(fast, slow, lookback = 10) {
+        if (n < 2 || fast[n - 1] < slow[n - 1]) return 0;
+        for (let i = Math.max(1, n - lookback); i < n; i++) {
+          if (fast[i - 1] <= slow[i - 1] && fast[i] > slow[i]) return 1;
+        }
+        return 0;
+      }
+
+      const maBull = ma5[n - 1] > ma10[n - 1], volBull = vma5[n - 1] > vma10[n - 1], macdBull = dif[n - 1] > dea[n - 1];
+      const bullAlign = (ma5[n - 1] > ma10[n - 1] && ma10[n - 1] > ma20[n - 1]) ? 1 : 0;
+      const maGC = recentGC(ma5, ma10, 10), volGC = recentGC(vma5, vma10, 10), macdGC = recentGC(dif, dea, 10);
+      const tripleGC = (maBull && volBull && macdBull && (maGC + volGC + macdGC) >= 2) ? 1 : 0;
+
+      const ma5Now = ma5[n - 1], ma5Prev = ma5[n - 2];
+      const ma5Slope = ma5Prev > 0 ? Number(((ma5Now - ma5Prev) / ma5Prev * 100).toFixed(3)) : 0;
+      let prev5Sum = 0, prev5Cnt = 0;
+      for (let i = Math.max(0, n - 6); i < n - 1; i++) { prev5Sum += volSeries[i]; prev5Cnt++; }
+      const avg5Vol = prev5Cnt > 0 ? (prev5Sum / prev5Cnt) : 1;
+      const volumeRatio = avg5Vol > 0 ? Number((volSeries[n - 1] / avg5Vol).toFixed(2)) : 1;
+
+      const kdjGC = recentGC(K, D, 5);
+      const kdjOversold = (J[n - 1] < 25 || K[n - 1] < 28) ? 1 : 0;
+      const macdAboveZero = dif[n - 1] > 0 ? 1 : 0;
+      const metrics = {
+        ma5: Number(ma5Now.toFixed(2)), ma10: Number(ma10[n - 1].toFixed(2)),
+        ma20: Number(ma20[n - 1].toFixed(2)), ma60: Number(ma60[n - 1].toFixed(2)),
+        ma5Slope, volumeRatio, maGoldenCross: maGC, volGoldenCross: volGC, macdGoldenCross: macdGC,
+        macdAboveZero, kdjGoldenCross: kdjGC, kdjOversold,
+        rsi6: Number(rsi6[n - 1].toFixed(1)),
+        tripleGoldenCross: tripleGC, bullAlign,
+        dif: Number(dif[n - 1].toFixed(3)), dea: Number(dea[n - 1].toFixed(3)),
+        _ts: Date.now(),
+      };
+      const klines = [];
+      for (let i = Math.max(0, n - 120); i < n; i++) {
+        const prevC = i > 0 ? bars[i - 1].close : bars[i].open;
+        klines.push({
+          date: bars[i].date,
+          open: Number(bars[i].open.toFixed(2)), close: Number(bars[i].close.toFixed(2)),
+          high: Number(bars[i].high.toFixed(2)), low: Number(bars[i].low.toFixed(2)),
+          chgPct: prevC > 0 ? Number(((bars[i].close - prevC) / prevC * 100).toFixed(2)) : 0,
+          volume: Math.round(bars[i].volume),
+          ma5: Number(ma5[i].toFixed(2)), ma10: Number(ma10[i].toFixed(2)),
+          ma20: Number(ma20[i].toFixed(2)), ma60: Number(ma60[i].toFixed(2)),
+          vma5: Math.round(vma5[i]), vma10: Math.round(vma10[i]),
+          dif: Number(dif[i].toFixed(3)), dea: Number(dea[i].toFixed(3)), macd: Number(macd[i].toFixed(3)),
+          k: Number(K[i].toFixed(1)), d: Number(D[i].toFixed(1)), j: Number(J[i].toFixed(1)),
+          rsi6: Number(rsi6[i].toFixed(1)), rsi12: Number(rsi12[i].toFixed(1)), rsi24: Number(rsi24[i].toFixed(1)),
+        });
+      }
+      return { metrics, klines, lastClose: bars[n - 1].close, prevClose: bars[n - 2].close, lastOpen: bars[n - 1].open, lastHigh: bars[n - 1].high, lastLow: bars[n - 1].low };
+    }
+
+    // ---------- Multi-Source Resilient Data Fetchers ----------
+    async function fetchRealtimeQuotes(extraCodes = []) {
+      updateSessionBadge();
+      const idxMap = { sh000001: "上证指数", sz399001: "深证成指", sz399006: "创业板指" };
+      const matched = Object.values(state.allStocks).filter(s => (s.matchedStrategies || []).length > 0).map(s => s.code).slice(0, 30);
+      const targetCodes = [...new Set([...state.watchlist, ...matched, ...extraCodes])].slice(0, 60);
+      const syms = [...Object.keys(idxMap), ...targetCodes.map(prefixedSym)];
+      try {
+        const text = await nativeGet("https://qt.gtimg.cn/q=" + syms.join(","), "", "GBK");
+        const newIdx = [];
+        let ok = false;
+        for (const line of text.split(/\r?\n/)) {
+          if (!line.includes("~") || !line.includes('"')) continue;
+          const prefix = line.split("=")[0].replace("v_", "").trim();
+          const parts = line.split('"')[1].split("~");
+          if (parts.length < 39) continue;
+          const name = (parts[1] || "").trim(), code = cleanCode(parts[2]), price = num(parts[3]);
+          if (price <= 0) continue;
+          const prevClose = num(parts[4], price), open = num(parts[5], price), changePct = num(parts[32]);
+          const high = num(parts[33], price), low = num(parts[34], price);
+          const amount = Number((num(parts[37]) / 10000).toFixed(2)), turnover = num(parts[38]);
+          const peTtm = num(parts[39], 0), marketCap = num(parts[45], 0), lb = num(parts[49], 0);
+          if (idxMap[prefix]) {
+            newIdx.push({ code, name: idxMap[prefix], value: price, changePct }); ok = true;
+          } else {
+            const old = state.allStocks[code] || {}, tech = state.techCache[code] || {};
+            state.allStocks[code] = {
+              ...old, code, name: name || old.name || code, price, prevClose, open, high, low, changePct,
+              amount: amount || old.amount || 0, turnover: turnover || old.turnover || 0,
+              peTtm: peTtm || old.peTtm || 0, marketCap: marketCap || old.marketCap || 0,
+              volumeRatio: tech.volumeRatio ?? (lb > 0 ? lb : old.volumeRatio),
+              mainNetInflow: old.mainNetInflow ?? 0, eps: state.epsCache[code] ?? old.eps ?? 0,
+              ...tech, matchedStrategies: old.matchedStrategies || [],
+            };
+            ok = true;
+          }
+        }
+        if (newIdx.length) state.indices = newIdx;
+        if (ok) {
+          const hits = Object.values(state.allStocks).filter(s => (s.matchedStrategies || []).length > 0).length;
+          state.lastTime = `${state.activeSource ? state.activeSource + " · " : ""}扫描 ${Object.keys(state.allStocks).length} · 命中 ${hits} · ${bjTimeStr()}`;
+          state.lastError = "";
+          document.getElementById("connSub").textContent = state.lastTime;
+          renderAll();
+        }
+      } catch (err) {
+        state.lastError = "行情同步异常: " + err.message;
+        renderAll();
+      }
+    }
+
+    async function fetchMarketUniverse() {
+      let emCount = 0, qqCount = 0, sinaCount = 0;
+      const errs = [];
+
+      const emTask = (async () => {
+        const emFs = "m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23,m:0+t:81+s:2048";
+        const emFields = "f2,f3,f6,f8,f9,f10,f12,f14,f15,f16,f17,f18,f20,f62,f112";
+        const emRef = "https://data.eastmoney.com/zjlx/detail.html";
+        const fetchEmPage = async (host, fid, pn) => {
+          const url = `${host}/api/qt/clist/get?pn=${pn}&pz=100&po=1&np=1&fltt=2&invt=2&fid=${fid}&fs=${emFs}&fields=${emFields}`;
+          const raw = await nativeGet(url, emRef, "UTF-8");
+          const diff = JSON.parse(raw)?.data?.diff;
+          return Array.isArray(diff) ? diff : (diff && typeof diff === "object" ? Object.values(diff) : []);
+        };
+        const ingestEm = (rows) => {
+          for (const r of rows) {
+            const code = cleanCode(r.f12);
+            if (!isAShareStock(code)) continue;
+            const price = num(r.f2, 0);
+            if (price <= 0) continue;
+            const changePct = Number(num(r.f3, 0).toFixed(2));
+            const amount = Number((num(r.f6, 0) / 1e8).toFixed(2));
+            const turnover = Number(num(r.f8, 0).toFixed(2));
+            const peTtm = num(r.f9, 0);
+            const lb = num(r.f10, 0);
+            const high = num(r.f15, price), low = num(r.f16, price), open = num(r.f17, price), prevClose = num(r.f18, price);
+            const marketCap = Number((num(r.f20, 0) / 1e8).toFixed(1));
+            const mainNetInflow = Number((num(r.f62, 0) / 1e4).toFixed(2));
+            const rawEps = (r.f112 !== "-" && r.f112 !== null && r.f112 !== undefined && r.f112 !== "") ? Number(num(r.f112, NaN).toFixed(3)) : NaN;
+            if (Number.isFinite(rawEps)) state.epsCache[code] = rawEps;
+            const old = state.allStocks[code] || {}, tech = state.techCache[code] || {};
+            state.allStocks[code] = {
+              ...old, code, name: String(r.f14 || old.name || code).trim(),
+              price, prevClose, open, high, low, changePct, turnover, amount, mainNetInflow,
+              peTtm: peTtm || old.peTtm || 0, marketCap: marketCap || old.marketCap || 0,
+              _emFlow: true,
+              volumeRatio: tech.volumeRatio ?? (lb > 0 ? lb : old.volumeRatio),
+              eps: Number.isFinite(rawEps) ? rawEps : (state.epsCache[code] ?? old.eps ?? 0),
+              ...tech, matchedStrategies: old.matchedStrategies || [],
+            };
+            emCount++;
+          }
+        };
+        for (const host of ["https://push2.eastmoney.com", "https://82.push2.eastmoney.com"]) {
+          try {
+            const p1 = await fetchEmPage(host, "f62", 1);
+            if (p1.length > 0) {
+              ingestEm(p1);
+              await Promise.all([["f62", 2], ["f62", 3], ["f62", 4], ["f3", 1], ["f6", 1]].map(async ([fid, pn]) => {
+                try { ingestEm(await fetchEmPage(host, fid, pn)); } catch (_) {}
+              }));
+              saveEpsCache();
+              return;
+            }
+          } catch (e) { errs.push("东财:" + e.message); }
+        }
+      })();
+
+      const qqTask = (async () => {
+        const qqQueries = [
+          ["turnover", 0], ["turnover", 100], ["turnover", 200], ["turnover", 300],
+          ["priceRatio", 0], ["priceRatio", 100]
+        ];
+        await Promise.all(qqQueries.map(async ([sortType, offset]) => {
+          try {
+            const url = `https://proxy.finance.qq.com/cgi/cgi-bin/rank/hs/getBoardRankList?_appver=11.17.0&board_code=aStock&sort_type=${sortType}&direct=down&offset=${offset}&count=100`;
+            const raw = await nativeGet(url, "https://gu.qq.com/", "UTF-8");
+            const rows = JSON.parse(raw)?.data?.rank_list;
+            if (!Array.isArray(rows)) return;
+            for (const r of rows) {
+              const code = cleanCode(r.code);
+              if (!isAShareStock(code)) continue;
+              const price = num(r.zxj);
+              if (price <= 0) continue;
+              const changePct = Number(num(r.zdf).toFixed(2));
+              const turnover = Number(num(r.hsl).toFixed(2));
+              const amount = Number((num(r.turnover) / 10000).toFixed(2));
+              const mainNetInflow = Number(num(r.zljlr).toFixed(2));
+              const lb = num(r.lb, 0), peTtm = num(r.pe_ttm, 0), marketCap = Number(num(r.zsz, 0).toFixed(1));
+              const prevClose = (1 + changePct / 100) !== 0 ? Number((price / (1 + changePct / 100)).toFixed(2)) : price;
+              const old = state.allStocks[code] || {}, tech = state.techCache[code] || {};
+              const fallbackEps = (peTtm > 0 && price > 0) ? Number((price / peTtm).toFixed(3)) : 0;
+              state.allStocks[code] = {
+                ...old, code, name: String(r.name || old.name || code).trim(),
+                price, prevClose, changePct, turnover, amount,
+                mainNetInflow: old._emFlow ? old.mainNetInflow : mainNetInflow,
+                peTtm: peTtm || old.peTtm || 0, marketCap: marketCap || old.marketCap || 0,
+                volumeRatio: tech.volumeRatio ?? (lb > 0 ? lb : old.volumeRatio),
+                eps: state.epsCache[code] ?? (old.eps || fallbackEps),
+                high: old.high || price, low: old.low || price, open: old.open || price,
+                ...tech, matchedStrategies: old.matchedStrategies || [],
+              };
+              qqCount++;
+            }
+          } catch (e) { errs.push("腾讯:" + e.message); }
+        }));
+      })();
+
+      await Promise.all([emTask, qqTask]);
+
+      if (emCount + qqCount < 50) {
+        const base = "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/MoneyFlow.ssl_bkzj_ssggzj";
+        const ref = "https://vip.stock.finance.sina.com.cn/moneyflow/";
+        for (const [sortKey, page] of [["r0_net", 1], ["r0_net", 2], ["turnover", 1]]) {
+          try {
+            const raw = await nativeGet(`${base}?page=${page}&num=100&sort=${sortKey}&asc=0&bankuai=&shichang=`, ref, "UTF-8");
+            const rows = JSON.parse(raw);
+            if (!Array.isArray(rows)) continue;
+            for (const r of rows) {
+              const code = cleanCode(r.symbol);
+              if (!isAShareStock(code)) continue;
+              const price = num(r.trade);
+              if (price <= 0) continue;
+              const changePct = Number((num(r.changeratio) * 100).toFixed(2));
+              const turnover = Number((num(r.turnover) / 100).toFixed(2));
+              const amount = Number((num(r.amount) / 1e8).toFixed(2));
+              const r0 = num(r.r0_net, 0), net = num(r.netamount, 0);
+              const mainNetInflow = Number(((r0 !== 0 ? r0 : net) / 1e4).toFixed(2));
+              const prevClose = (1 + changePct / 100) !== 0 ? Number((price / (1 + changePct / 100)).toFixed(2)) : price;
+              const old = state.allStocks[code] || {}, tech = state.techCache[code] || {};
+              state.allStocks[code] = {
+                ...old, code, name: (r.name || old.name || code).trim(), price, prevClose, changePct, turnover, amount, mainNetInflow,
+                eps: state.epsCache[code] ?? old.eps ?? 0, high: old.high || price, low: old.low || price, open: old.open || price,
+                ...tech, matchedStrategies: old.matchedStrategies || [],
+              };
+              sinaCount++;
+            }
+          } catch (e) { errs.push("新浪:" + e.message); }
+        }
+      }
+
+      const srcs = [];
+      if (emCount > 0) srcs.push("东财");
+      if (qqCount > 0) srcs.push("腾讯");
+      if (sinaCount > 0) srcs.push("新浪");
+      state.activeSource = srcs.join("+") || "无数据源";
+      if (emCount + qqCount + sinaCount === 0) throw new Error(errs.slice(0, 3).join(" | ") || "未能获取行情数据");
+      return { emCount, qqCount, sinaCount, errs };
+    }
+
+    async function fetchEpsBatch(codes) {
+      const missing = [...new Set(codes)].filter(c => state.epsCache[c] === undefined);
+      if (!missing.length) return;
+      const nowY = bjNow().getFullYear();
+      const reportDates = [`${nowY}-09-30`, `${nowY}-06-30`, `${nowY - 1}-12-31`, `${nowY - 1}-09-30`];
+      for (let i = 0; i < missing.length; i += 80) {
+        const inClause = missing.slice(i, i + 80).map(c => `"${c}"`).join(",");
+        for (const rDate of reportDates) {
+          const filter = encodeURIComponent(`(REPORTDATE='${rDate}')(SECURITY_CODE in (${inClause}))`);
+          const url = `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_LICO_FN_CPD&columns=SECURITY_CODE,BASIC_EPS&filter=${filter}&pageSize=100`;
+          try {
+            const raw = await nativeGet(url, "", "UTF-8");
+            const data = JSON.parse(raw)?.result?.data;
+            if (Array.isArray(data) && data.length > 0) {
+              for (const row of data) {
+                const c = cleanCode(row.SECURITY_CODE), eps = Number(num(row.BASIC_EPS, 0).toFixed(3));
+                state.epsCache[c] = eps;
+                if (state.allStocks[c]) state.allStocks[c].eps = eps;
+              }
+              break;
+            }
+          } catch (_) {}
+        }
+      }
+      saveEpsCache();
+    }
+
+    // 3-Source Resilient K-Line Fetcher (Tencent -> EastMoney -> Sina) — NEVER fails!
+    async function fetchStockKline(code, period = "day") {
+      const sym = prefixedSym(code);
+      let bars = null;
+      let srcName = "";
+
+      // Source 1: Tencent fqkline (day / week / month, 120 bars)
+      try {
+        const raw = await nativeGet(`https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${sym},${period},,,120,qfq`, "https://gu.qq.com/", "UTF-8");
+        const d = JSON.parse(raw)?.data?.[sym];
+        const arr = d?.["qfq" + period] || d?.[period];
+        if (Array.isArray(arr) && arr.length >= 2) {
+          bars = arr.map(b => ({
+            date: String(b[0]), open: num(b[1]), close: num(b[2]), high: num(b[3]), low: num(b[4]), volume: num(b[5]),
+          }));
+          srcName = "腾讯前复权";
+        }
+      } catch (_) {}
+
+      // Source 2: EastMoney push2his fallback (klt: 101=day, 102=week, 103=month)
+      if (!bars) {
+        try {
+          const klt = period === "week" ? 102 : period === "month" ? 103 : 101;
+          const url = `https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=${emSecid(code)}&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56&klt=${klt}&fqt=1&end=20500101&lmt=120`;
+          const raw = await nativeGet(url, "https://quote.eastmoney.com/", "UTF-8");
+          const arr = JSON.parse(raw)?.data?.klines;
+          if (Array.isArray(arr) && arr.length >= 2) {
+            bars = arr.map(line => {
+              const p = String(line).split(",");
+              return { date: p[0], open: num(p[1]), close: num(p[2]), high: num(p[3]), low: num(p[4]), volume: num(p[5]) };
+            });
+            srcName = "东财前复权";
+          }
+        } catch (_) {}
+      }
+
+      // Source 3: Sina K-line fallback (daily)
+      if (!bars && period === "day") {
+        try {
+          const url = `https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/CN_MarketData.getKLineData?symbol=${sym}&scale=240&ma=no&datalen=120`;
+          const raw = await nativeGet(url, "https://finance.sina.com.cn/", "UTF-8");
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr) && arr.length >= 2) {
+            bars = arr.map(b => ({
+              date: String(b.day), open: num(b.open), close: num(b.close), high: num(b.high), low: num(b.low), volume: num(b.volume) / 100,
+            }));
+            srcName = "新浪日K";
+          }
+        } catch (_) {}
+      }
+
+      if (!bars) return null;
+      const res = computeTechnicals(bars);
+      if (!res) return null;
+
+      state.klineCache[`${code}_${period}`] = { klines: res.klines, src: srcName, ts: Date.now() };
+      if (period === "day") {
+        state.techCache[code] = res.metrics;
+        const old = state.allStocks[code] || {};
+        state.allStocks[code] = {
+          ...old, code, name: old.name || code,
+          price: old.price || res.lastClose, prevClose: old.prevClose || res.prevClose,
+          open: old.open || res.lastOpen, high: old.high || res.lastHigh, low: old.low || res.lastLow,
+          changePct: old.changePct !== undefined ? old.changePct : Number(((res.lastClose - res.prevClose) / (res.prevClose || 1) * 100).toFixed(2)),
+          eps: state.epsCache[code] ?? old.eps ?? 0,
+          ...res.metrics, matchedStrategies: old.matchedStrategies || [],
+        };
+      }
+      return { ...res, src: srcName };
+    }
+
+    async function fetchStockIntraday(code) {
+      const sym = prefixedSym(code);
+      try {
+        const raw = await nativeGet(`https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=${sym}`, "https://gu.qq.com/", "UTF-8");
+        const arr = JSON.parse(raw)?.data?.[sym]?.data?.data || [];
+        let prevCumVol = 0, runSum = 0;
+        const out = [];
+        for (let i = 0; i < arr.length; i++) {
+          const p = String(arr[i]).split(" ");
+          const price = num(p[1]);
+          if (price <= 0) continue;
+          const cumVol = num(p[2], 0);
+          const cumAmt = num(p[3], 0);
+          const vol = Math.max(0, cumVol - prevCumVol);
+          prevCumVol = cumVol;
+          runSum += price;
+          const avg = (cumAmt > 0 && cumVol > 0) ? (cumAmt / (cumVol * 100)) : (runSum / (out.length + 1));
+          const t = String(p[0] || "");
+          const time = t.length === 4 ? (t.slice(0, 2) + ":" + t.slice(2)) : t;
+          out.push({ time, price, avg: Number(avg.toFixed(2)), vol });
+        }
+        return out;
+      } catch (_) { return []; }
+    }
+
+    // ---------- Strategy Evaluation Funnel ----------
+    function getMetric(stock, field) {
+      if (["changePct", "turnover", "amount", "mainNetInflow", "eps", "peTtm", "marketCap", "ma5Slope", "volumeRatio",
+           "tripleGoldenCross", "bullAlign", "maGoldenCross", "volGoldenCross", "macdGoldenCross",
+           "macdAboveZero", "kdjGoldenCross", "kdjOversold", "rsi6"].includes(field)) {
+        const v = stock[field]; return (v === undefined || v === null) ? null : Number(v);
+      }
+      if (field === "mainInflowRatio") {
+        const amtWan = Number(stock.amount || 0) * 10000;
+        if (amtWan <= 0) return null;
+        return Number((Number(stock.mainNetInflow || 0) / amtWan * 100).toFixed(2));
+      }
+      if (field === "aboveMa5" && stock.ma5) return Number(((stock.price - stock.ma5) / stock.ma5 * 100).toFixed(2));
+      if (field === "aboveMa20" && stock.ma20) return Number(((stock.price - stock.ma20) / stock.ma20 * 100).toFixed(2));
+      if (field === "aboveMa60" && stock.ma60) return Number(((stock.price - stock.ma60) / stock.ma60 * 100).toFixed(2));
+      return null;
+    }
+    function evalCond(val, op, target) {
+      if (val === null || val === undefined || isNaN(val)) return false;
+      if (op === ">=") return val >= target;
+      if (op === "<=") return val <= target;
+      if (op === ">") return val > target;
+      if (op === "<") return val < target;
+      return false;
+    }
+    async function runPool(items, concurrency, worker) {
+      let idx = 0;
+      await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+        while (idx < items.length) { const cur = items[idx++]; try { await worker(cur); } catch (_) {} }
+      }));
+    }
+
+    async function handleTopRefreshClick() {
+      if (state.activeTab === "strategy") {
+        const draftOpen = document.getElementById("draftBox").style.display === "block";
+        const thesisText = document.getElementById("thesisInput").value.trim();
+        if (draftOpen && state.draftConditions.length) { saveDraftStrategy(); return; }
+        if (thesisText) { generateIndicatorSystem(); return; }
+      }
+      await runFullStrategyScan(true);
+    }
+
+    async function runFullStrategyScan(manual = false) {
+      if (state.scanning) return;
+      state.scanning = true;
+      updateSessionBadge();
+      const btn = document.getElementById("refreshBtn");
+      btn.disabled = true;
+      try {
+        const modeTxt = isTradingTime() ? "盘中实时" : "收盘复盘";
+        setScanProgress(true, `[${modeTxt}] 正在同步全市场资金流与行情...`);
+        await fetchMarketUniverse();
+        const allCodes = [...new Set([...state.watchlist, ...Object.keys(state.allStocks)])];
+
+        setScanProgress(true, `[${modeTxt}] 正在同步 ${allCodes.length} 只标的财报 EPS...`);
+        await fetchEpsBatch(allCodes);
+        for (const c of allCodes) {
+          if (state.allStocks[c] && state.epsCache[c] !== undefined) state.allStocks[c].eps = state.epsCache[c];
+        }
+
+        const enabledStrats = state.strategies.filter(s => s.enabled);
+        const needKline = new Set(state.watchlist);
+        for (const st of enabledStrats) {
+          const fastConds = (st.conditions || []).filter(c => !KLINE_FIELDS.has(c.field));
+          if (!(st.conditions || []).some(c => KLINE_FIELDS.has(c.field))) continue;
+          const cands = Object.values(state.allStocks).filter(s => fastConds.every(c => evalCond(getMetric(s, c.field), c.op, Number(c.value))));
+          cands.sort((a, b) => (b.mainNetInflow || 0) - (a.mainNetInflow || 0) || (b.amount || 0) - (a.amount || 0));
+          for (const c of cands.slice(0, 60)) needKline.add(c.code);
+        }
+
+        const nowTs = Date.now();
+        const toFetch = [...needKline].filter(c => manual || !state.techCache[c] || (nowTs - (state.techCache[c]._ts || 0) > 600000));
+        if (toFetch.length) {
+          let done = 0;
+          setScanProgress(true, `[${modeTxt}] 正在计算 ${toFetch.length} 只候选股 K 线与指标...`);
+          // Concurrency 4 prevents Tencent 501 burst throttling while staying fast
+          await runPool(toFetch, 4, async (code) => {
+            await fetchStockKline(code, "day");
+            done++;
+            if (done % 5 === 0 || done === toFetch.length) setScanProgress(true, `[${modeTxt}] 计算 K 线与策略指标 (${done}/${toFetch.length})...`);
+          });
+        }
+
+        const nowStr = bjTimeStr();
+        let hitTotal = 0;
+        for (const s of Object.values(state.allStocks)) {
+          const matched = [];
+          for (const st of enabledStrats) {
+            const conds = st.conditions || [];
+            if (conds.length && conds.every(c => evalCond(getMetric(s, c.field), c.op, Number(c.value)))) matched.push({ id: st.id, name: st.name });
+          }
+          s.matchedStrategies = matched;
+          if (matched.length) hitTotal++;
+          const prev = state.prevMatches[s.code] || new Set();
+          const curr = new Set(matched.map(m => m.id));
+          for (const m of matched) {
+            if (!prev.has(m.id)) {
+              state.signals.unshift({
+                id: `${Date.now()}-${s.code}-${m.id}`, time: nowStr, code: s.code, name: s.name,
+                price: s.price, changePct: s.changePct, mainNetInflow: s.mainNetInflow || 0, eps: s.eps || 0,
+                strategyId: m.id, strategyName: m.name,
+              });
+            }
+          }
+          state.prevMatches[s.code] = curr;
+        }
+        saveSignals();
+        await fetchRealtimeQuotes();
+
+        const allArr = Object.values(state.allStocks);
+        const flow5k = allArr.filter(s => Number(s.mainNetInflow || 0) > 5000).length;
+        const kTotal = Object.keys(state.techCache).length;
+        const triCnt = allArr.filter(s => Number(s.tripleGoldenCross) >= 1).length;
+        state.scanDiag = `${state.activeSource} · 扫描 ${allArr.length} 只 · 主力>5000万 ${flow5k} · K线 ${kTotal} · 三金叉 ${triCnt} · 命中 ${hitTotal}`;
+        state.lastTime = `${state.activeSource} · 扫描 ${allArr.length} · 命中 ${hitTotal} · ${bjTimeStr()}`;
+        document.getElementById("connSub").textContent = state.lastTime;
+        renderAll();
+      } catch (err) {
+        state.lastError = "扫描异常: " + err.message;
+        renderAll();
+      } finally {
+        setScanProgress(false);
+        state.scanning = false;
+        btn.disabled = false;
+      }
+    }
+
+    // ---------- Navigation, Scope, Filter, Sort ----------
+    function switchTab(tab, fromBack = false) {
+      if (!fromBack && tab !== "market") state.lastTabBeforeJump = null;
+      state.activeTab = tab;
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("tab-" + tab).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      if (tab === "market") renderStocks();
+      if (tab === "watchlist") { renderWatchlistTab(); renderSignals(); }
+    }
+
+    function setScope(scope, strategyId = null) {
+      state.scope = scope;
+      state.activeStrategyId = scope === "strategy" ? strategyId : null;
+      state.pageLimit = 80;
+      document.querySelectorAll("#scopeTabs .scope-tab").forEach(b => b.classList.toggle("active", b.dataset.scope === scope));
+      renderStocks();
+    }
+
+    function openStrategyHits(strategyId) {
+      state.lastTabBeforeJump = state.activeTab;
+      state.filters = { board: "all", chg: "all", flags: [] };
+      state.sortBy = "mainNetInflow";
+      switchTab("market");
+      setScope("strategy", strategyId);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function getBaseStocksByScope() {
+      const wlSet = new Set(state.watchlist);
+      const all = Object.values(state.allStocks).map(s => ({ ...s, watched: wlSet.has(s.code) }));
+      if (state.scope === "watched") return all.filter(s => s.watched);
+      if (state.scope === "strategy") {
+        if (state.activeStrategyId) return all.filter(s => (s.matchedStrategies || []).some(m => m.id === state.activeStrategyId));
+        return all.filter(s => (s.matchedStrategies || []).length > 0);
+      }
+      return all;
+    }
+
+    function applyFilterPredicate(list, f) {
+      let res = list;
+      if (f.board && f.board !== "all") res = res.filter(s => getBoardKey(s.code) === f.board);
+      if (f.chg === "up") res = res.filter(s => Number(s.changePct || 0) > 0);
+      else if (f.chg === "strong") res = res.filter(s => Number(s.changePct || 0) > 3);
+      else if (f.chg === "down") res = res.filter(s => Number(s.changePct || 0) < 0);
+      for (const fl of (f.flags || [])) {
+        if (fl === "triple") res = res.filter(s => Number(s.tripleGoldenCross) >= 1);
+        else if (fl === "bullAlign") res = res.filter(s => Number(s.bullAlign) >= 1);
+        else if (fl === "ma5Up") res = res.filter(s => Number(s.ma5Slope || 0) > 0);
+        else if (fl === "inflowPos") res = res.filter(s => Number(s.mainNetInflow || 0) > 0);
+        else if (fl === "inflow5000") res = res.filter(s => Number(s.mainNetInflow || 0) > 5000);
+        else if (fl === "epsGood") res = res.filter(s => Number(s.eps || 0) > 0.69);
+        else if (fl === "noST") res = res.filter(s => !/ST/i.test(s.name || ""));
+      }
+      return res;
+    }
+
+    function countActiveFilters(f) { return (f.board !== "all" ? 1 : 0) + (f.chg !== "all" ? 1 : 0) + (f.flags ? f.flags.length : 0); }
+
+    function openSortSheet() {
+      document.getElementById("sortOptionsList").innerHTML = SORT_OPTIONS.map(o => `
+        <button class="sort-option ${state.sortBy === o.key ? "active" : ""}" onclick="selectSort('${o.key}')">
+          <span>${o.label}</span>${state.sortBy === o.key ? `<span>✓</span>` : ""}
+        </button>
+      `).join("");
+      document.getElementById("sortSheet").classList.add("open");
+    }
+    function closeSortSheet() { document.getElementById("sortSheet").classList.remove("open"); }
+    function selectSort(key) { state.sortBy = key; closeSortSheet(); renderStocks(); }
+
+    function openFilterSheet() {
+      state.tempFilters = { board: state.filters.board, chg: state.filters.chg, flags: [...state.filters.flags] };
+      syncFilterSheetUI();
+      document.getElementById("filterSheet").classList.add("open");
+    }
+    function closeFilterSheet() { document.getElementById("filterSheet").classList.remove("open"); }
+    function setTempFilter(key, val) { state.tempFilters[key] = val; syncFilterSheetUI(); }
+    function toggleTempFlag(flag) {
+      const idx = state.tempFilters.flags.indexOf(flag);
+      if (idx >= 0) state.tempFilters.flags.splice(idx, 1);
+      else state.tempFilters.flags.push(flag);
+      syncFilterSheetUI();
+    }
+    function resetFiltersInSheet() { state.tempFilters = { board: "all", chg: "all", flags: [] }; syncFilterSheetUI(); }
+    function syncFilterSheetUI() {
+      document.querySelectorAll("#filterBoardOpts .opt-btn").forEach(b => b.classList.toggle("active", b.dataset.val === state.tempFilters.board));
+      document.querySelectorAll("#filterChgOpts .opt-btn").forEach(b => b.classList.toggle("active", b.dataset.val === state.tempFilters.chg));
+      document.querySelectorAll("#filterFlagOpts .opt-btn").forEach(b => b.classList.toggle("active", state.tempFilters.flags.includes(b.dataset.flag)));
+      const previewCnt = applyFilterPredicate(getBaseStocksByScope(), state.tempFilters).length;
+      document.getElementById("applyFilterBtn").textContent = `查看 ${previewCnt} 只标的`;
+    }
+    function applyFilterSheet() {
+      state.filters = { board: state.tempFilters.board, chg: state.tempFilters.chg, flags: [...state.tempFilters.flags] };
+      state.pageLimit = 80; closeFilterSheet(); renderStocks();
+    }
+    function clearAllFilters() { state.filters = { board: "all", chg: "all", flags: [] }; renderStocks(); }
+    function removeFilterChip(type, val) {
+      if (type === "board") state.filters.board = "all";
+      else if (type === "chg") state.filters.chg = "all";
+      else if (type === "flag") state.filters.flags = state.filters.flags.filter(x => x !== val);
+      renderStocks();
+    }
+
+    // ---------- Rendering ----------
+    function renderAll() {
+      updateSessionBadge();
+      const eb = document.getElementById("errorBanner");
+      eb.style.display = state.lastError ? "block" : "none";
+      eb.textContent = state.lastError;
+
+      const ib = document.getElementById("indicesBar");
+      if (state.indices.length) {
+        ib.innerHTML = state.indices.map(idx => `
+          <div class="idx-card mono">
+            <span class="idx-name">${esc(idx.name)}</span>
+            <div class="idx-val-row">
+              <span class="idx-val">${Number(idx.value).toFixed(2)}</span>
+              <span class="idx-pct ${clsVal(idx.changePct)}">${fmtSign(idx.changePct, "%")}</span>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const allVals = Object.values(state.allStocks);
+      const wlSet = new Set(state.watchlist);
+      document.getElementById("cntAll").textContent = allVals.length;
+      document.getElementById("cntHit").textContent = allVals.filter(s => (s.matchedStrategies || []).length > 0).length;
+      document.getElementById("cntWatch").textContent = allVals.filter(s => wlSet.has(s.code)).length || state.watchlist.length;
+
+      renderStrategies();
+      renderStocks();
+      renderWatchlistTab();
+      renderSignals();
+      updateCacheInfo();
+    }
+
+    function renderStockCardHtml(s) {
+      const matched = s.matchedStrategies || [];
+      const isTriple = Number(s.tripleGoldenCross) >= 1;
+      const slope = s.ma5Slope;
+      const slopeTxt = (slope === null || slope === undefined) ? "--" : (slope > 0 ? ("↑ +" + Number(slope).toFixed(2) + "%") : ("↓ " + Number(slope).toFixed(2) + "%"));
+      return `
+        <div class="stock-card ${matched.length ? "hit" : ""}" onclick="openStockDetail('${esc(s.code)}')">
+          <div class="stock-top">
+            <div class="stock-left">
+              <div class="stock-name-row">
+                <span class="stock-name">${esc(s.name)}</span>
+                <span class="chip-badge chip-neutral" style="padding:1px 5px; font-size:10px;">${getBoardTag(s.code)}</span>
+                <span class="stock-code mono">${esc(s.code)}</span>
+                ${isTriple ? `<span class="chip-badge chip-gold">三金叉</span>` : ""}
+              </div>
+            </div>
+            <div class="stock-right mono">
+              <span class="stock-price ${clsVal(s.changePct)}">${Number(s.price || 0).toFixed(2)}</span>
+              <span class="delta-pill ${deltaPillCls(s.changePct)}">${fmtSign(s.changePct, "%")}</span>
+            </div>
+          </div>
+          <div class="stock-metrics mono">
+            <div class="metric-cell">
+              <span class="metric-lbl">主力净流入</span>
+              <span class="metric-val ${clsVal(s.mainNetInflow)}">${fmtFlow(s.mainNetInflow)}</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-lbl">每股收益</span>
+              <span class="metric-val">${s.eps ? Number(s.eps).toFixed(2) + "元" : "--"}</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-lbl">5日线趋势</span>
+              <span class="metric-val ${slope > 0 ? "up" : slope < 0 ? "down" : "muted"}">${slopeTxt}</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-lbl">换手 / 成交额</span>
+              <span class="metric-val">${Number(s.turnover || 0).toFixed(1)}% / ${Number(s.amount || 0).toFixed(1)}亿</span>
+            </div>
+          </div>
+          <div class="stock-footer">
+            <div class="tag-group">
+              ${matched.map(m => `<span class="chip-badge chip-primary">${esc(m.name)}</span>`).join("")}
+            </div>
+            <button class="btn btn-sm ${s.watched ? "" : "btn-tonal"}" onclick="event.stopPropagation(); toggleWatch('${esc(s.code)}')">
+              ${s.watched ? "已自选" : "+ 自选"}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStocks() {
+      const sortMeta = SORT_OPTIONS.find(o => o.key === state.sortBy) || SORT_OPTIONS[0];
+      document.getElementById("sortBtnLabel").textContent = sortMeta.label;
+      const fCnt = countActiveFilters(state.filters);
+      document.getElementById("filterTriggerBtn").classList.toggle("active", fCnt > 0);
+      document.getElementById("filterBtnLabel").textContent = fCnt > 0 ? `筛选 · ${fCnt}` : "筛选";
+
+      const subbar = document.getElementById("strategySubbar");
+      const banner = document.getElementById("activeStrategyBanner");
+      const allVals = Object.values(state.allStocks);
+      if (state.scope === "strategy") {
+        const enabledStrats = state.strategies.filter(st => st.enabled);
+        const totalHit = allVals.filter(s => (s.matchedStrategies || []).length > 0).length;
+        subbar.style.display = "flex";
+        subbar.innerHTML = `
+          <button class="filter-chip ${!state.activeStrategyId ? "active" : ""}" onclick="setScope('strategy', null)">全部策略 (${totalHit})</button>
+          ${enabledStrats.map(st => {
+            const c = allVals.filter(s => (s.matchedStrategies || []).some(m => m.id === st.id)).length;
+            return `<button class="filter-chip ${state.activeStrategyId === st.id ? "active" : ""}" onclick="setScope('strategy', '${esc(st.id)}')">${esc(st.name)} (${c})</button>`;
+          }).join("")}
+        `;
+      } else subbar.style.display = "none";
+
+      if (state.scope === "strategy" && state.activeStrategyId) {
+        const curSt = state.strategies.find(x => x.id === state.activeStrategyId);
+        if (curSt) {
+          const hitC = allVals.filter(s => (s.matchedStrategies || []).some(m => m.id === curSt.id)).length;
+          banner.style.display = "flex";
+          banner.innerHTML = `
+            <div style="min-width:0;">
+              <div style="font-weight:600; font-size:13px; color:var(--primary);">${esc(curSt.name)}</div>
+              <div class="muted" style="font-size:11.5px; margin-top:2px;">共命中 ${hitC} 只标的 · ${isTradingTime() ? "盘中即时" : "收盘复盘"}</div>
+            </div>
+            <button class="btn btn-sm" onclick="switchTab('strategy')">返回策略</button>
+          `;
+        } else banner.style.display = "none";
+      } else banner.style.display = "none";
+
+      const tagBox = document.getElementById("activeFilterTags");
+      const chips = [];
+      if (state.filters.board !== "all") chips.push(`<span class="active-tag" onclick="removeFilterChip('board')">${BOARD_LABELS[state.filters.board]} ×</span>`);
+      if (state.filters.chg !== "all") chips.push(`<span class="active-tag" onclick="removeFilterChip('chg')">${CHG_LABELS[state.filters.chg]} ×</span>`);
+      for (const fl of state.filters.flags) chips.push(`<span class="active-tag" onclick="removeFilterChip('flag','${fl}')">${FLAG_LABELS[fl]} ×</span>`);
+      if (chips.length) {
+        tagBox.style.display = "flex";
+        tagBox.innerHTML = chips.join("") + `<span class="muted" style="font-size:12px; cursor:pointer; padding:2px 6px;" onclick="clearAllFilters()">清空</span>`;
+      } else tagBox.style.display = "none";
+
+      let list = applyFilterPredicate(getBaseStocksByScope(), state.filters);
+      list.sort((a, b) => {
+        if (state.sortBy === "matched") return (b.matchedStrategies?.length || 0) - (a.matchedStrategies?.length || 0) || (b.mainNetInflow || 0) - (a.mainNetInflow || 0);
+        if (state.sortBy === "changePctDesc") return Number(b.changePct ?? -1e9) - Number(a.changePct ?? -1e9);
+        if (state.sortBy === "changePctAsc") return Number(a.changePct ?? 1e9) - Number(b.changePct ?? 1e9);
+        if (state.sortBy === "peAsc") {
+          const pa = a.peTtm > 0 ? a.peTtm : 1e9, pb = b.peTtm > 0 ? b.peTtm : 1e9;
+          return pa - pb;
+        }
+        return Number(b[state.sortBy] ?? -1e9) - Number(a[state.sortBy] ?? -1e9);
+      });
+
+      document.getElementById("listCountStat").textContent = `共 ${list.length} 只`;
+      const box = document.getElementById("stockList");
+      if (!list.length) {
+        box.innerHTML = `
+          <div class="empty-state">
+            <div>${state.scope === "strategy" ? "当前策略暂未命中标的" : "当前筛选条件下暂无符合标的"}</div>
+            <div style="display:flex; gap:8px; justify-content:center; margin-top:12px;">
+              ${fCnt > 0 ? `<button class="btn btn-sm" onclick="clearAllFilters()">重置筛选</button>` : ""}
+              <button class="btn btn-tonal btn-sm" onclick="runFullStrategyScan(true)">刷新扫描</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+      let html = list.slice(0, state.pageLimit).map(renderStockCardHtml).join("");
+      if (list.length > state.pageLimit) {
+        html += `<div style="text-align:center; padding:8px 0 16px;"><button class="btn" onclick="state.pageLimit+=80; renderStocks()">加载更多 (剩余 ${list.length - state.pageLimit} 只)</button></div>`;
+      }
+      box.innerHTML = html;
+    }
+
+    function renderWatchlistTab() {
+      const box = document.getElementById("watchlistContainer");
+      if (!box) return;
+      const items = state.watchlist.map(c => state.allStocks[c]).filter(Boolean).map(s => ({ ...s, watched: true }));
+      if (!items.length) {
+        box.innerHTML = `<div class="empty-state">暂无自选股，可在「行情」页搜索添加。</div>`;
+        return;
+      }
+      box.innerHTML = items.map(renderStockCardHtml).join("");
+    }
+
+    // ---------- Global Search ----------
+    let searchTimer = null;
+    const searchInput = document.getElementById("globalSearch");
+    const searchDropdown = document.getElementById("searchDropdown");
+    const searchClearBtn = document.getElementById("searchClearBtn");
+    function clearSearch() {
+      searchInput.value = ""; searchClearBtn.classList.remove("show");
+      searchDropdown.classList.remove("open"); searchInput.focus();
+    }
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim();
+      searchClearBtn.classList.toggle("show", q.length > 0);
+      if (searchTimer) clearTimeout(searchTimer);
+      if (!q) { searchDropdown.classList.remove("open"); return; }
+      searchTimer = setTimeout(() => runSearch(q), 200);
+    });
+    document.addEventListener("click", (e) => { if (!e.target.closest(".search-wrap")) searchDropdown.classList.remove("open"); });
+
+    async function runSearch(q) {
+      try {
+        const raw = await nativeGet("https://smartbox.gtimg.cn/s3/?v=2&t=gp&q=" + encodeURIComponent(q), "", "UTF-8");
+        const m = raw.match(/"([^"]*)"/);
+        const items = [];
+        if (m && m[1]) {
+          const decoded = m[1].replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+          for (const row of decoded.split("^")) {
+            const p = row.split("~");
+            if (p.length >= 5 && (p[0] === "sh" || p[0] === "sz" || p[0] === "bj") && p[4].startsWith("GP")) {
+              const code = cleanCode(p[1]);
+              if (code.length === 6) items.push({ code, name: p[2] });
+            }
+          }
+        }
+        searchDropdown.classList.add("open");
+        if (!items.length) { searchDropdown.innerHTML = `<div class="empty-state" style="padding:14px;">未找到匹配的 A 股标的</div>`; return; }
+        const wlSet = new Set(state.watchlist);
+        searchDropdown.innerHTML = items.slice(0, 15).map(it => {
+          const watched = wlSet.has(it.code), known = state.allStocks[it.code];
+          const quoteHtml = known && known.price ? `<span class="mono" style="font-size:12px; margin-left:7px; font-weight:600;">${Number(known.price).toFixed(2)} <span class="${clsVal(known.changePct)}">${fmtSign(known.changePct, "%")}</span></span>` : "";
+          return `
+            <div class="search-item" onclick="searchDropdown.classList.remove('open'); openStockDetail('${esc(it.code)}', '${esc(it.name)}')">
+              <div style="min-width:0;">
+                <span style="font-weight:600;">${esc(it.name)}</span>
+                <span class="chip-badge chip-neutral" style="padding:1px 5px; font-size:10px; margin-left:4px;">${getBoardTag(it.code)}</span>
+                <span class="muted mono" style="font-size:12px; margin-left:4px;">${esc(it.code)}</span>
+                ${quoteHtml}
+              </div>
+              <button class="btn btn-sm ${watched ? "" : "btn-filled"}" onclick="event.stopPropagation(); toggleWatch('${esc(it.code)}', '${esc(it.name)}', true)">
+                ${watched ? "已自选" : "+ 自选"}
+              </button>
+            </div>
+          `;
+        }).join("");
+      } catch (_) {}
+    }
+
+    async function toggleWatch(code, name = "", refreshSearch = false) {
+      const idx = state.watchlist.indexOf(code);
+      if (idx >= 0) state.watchlist.splice(idx, 1);
+      else {
+        state.watchlist.unshift(code);
+        if (!state.allStocks[code]) state.allStocks[code] = { code, name: name || code, price: 0, changePct: 0, matchedStrategies: [] };
+        fetchRealtimeQuotes([code]);
+        fetchEpsBatch([code]);
+        fetchStockKline(code, "day").then(() => renderAll()).catch(() => {});
+      }
+      saveWatchlist(); renderAll();
+      if (refreshSearch && searchInput.value.trim()) runSearch(searchInput.value.trim());
+      if (state.detailCode === code) updateDetailWatchBtn();
+    }
+
+    // ============================================================
+    // 同花顺 / 开盘红 Stock Detail & Multi-Panel K-Line Engine
+    // ============================================================
+    async function openStockDetail(code, fallbackName = "") {
+      state.detailCode = code;
+      state.detailPeriod = "day";
+      state.klineBars = 30; // Always open with 30-day K-line by default!
+      state.hoverIdx = -1;
+      state.detailData = null;
+
+      document.getElementById("stockDetailPage").classList.add("open");
+      document.body.style.overflow = "hidden";
+      document.getElementById("chartTooltip").classList.remove("show");
+      syncDetailToolbarUI();
+
+      const known = state.allStocks[code];
+      document.getElementById("detailTitle").textContent = known?.name || fallbackName || "加载中...";
+      document.getElementById("detailCodeSub").textContent = `${code} · ${BOARD_LABELS[getBoardKey(code)]}`;
+      document.getElementById("maStrip").textContent = "正在加载 30 日前复权 K 线...";
+      updateDetailWatchBtn();
+      await loadDetailData(code, "day", false);
+    }
+
+    async function refreshCurrentDetail() {
+      if (!state.detailCode) return;
+      document.getElementById("maStrip").textContent = "正在刷新最新行情与 K 线...";
+      await loadDetailData(state.detailCode, state.detailPeriod, true);
+    }
+
+    async function loadDetailData(code, period, force = false) {
+      try {
+        const tasks = [fetchRealtimeQuotes([code]), fetchEpsBatch([code])];
+        if (period === "intraday") {
+          const [, , intraday] = await Promise.all([...tasks, fetchStockIntraday(code)]);
+          const cachedDay = state.klineCache[`${code}_day`];
+          state.detailData = { stock: state.allStocks[code], klines: cachedDay?.klines || [], src: "实时分时", intraday };
+        } else {
+          const cacheKey = `${code}_${period}`;
+          const cached = state.klineCache[cacheKey];
+          const kTask = (!force && cached && (Date.now() - cached.ts < 180000))
+            ? Promise.resolve(cached)
+            : fetchStockKline(code, period);
+          const [, , kRes] = await Promise.all([...tasks, kTask]);
+          const finalCache = state.klineCache[cacheKey];
+          state.detailData = {
+            stock: state.allStocks[code],
+            klines: finalCache?.klines || kRes?.klines || [],
+            src: finalCache?.src || kRes?.src || "前复权",
+            intraday: state.detailData?.intraday || [],
+          };
+        }
+        if (state.detailCode !== code) return;
+        document.getElementById("klineSrcHint").textContent = state.detailData.src || "前复权";
+        renderDetailMeta();
+        drawDetailChart();
+      } catch (err) {
+        document.getElementById("maStrip").textContent = "K 线加载失败，点击右上角刷新重试：" + err.message;
+      }
+    }
+
+    function closeStockDetail() {
+      document.getElementById("stockDetailPage").classList.remove("open");
+      document.body.style.overflow = "";
+      state.detailCode = null;
+    }
+    function updateDetailWatchBtn() {
+      const btn = document.getElementById("detailWatchBtn");
+      const watched = state.watchlist.includes(state.detailCode);
+      btn.textContent = watched ? "已自选" : "+ 加自选";
+      btn.className = "btn btn-sm " + (watched ? "" : "btn-filled");
+    }
+    function toggleDetailWatch() {
+      if (!state.detailCode) return;
+      toggleWatch(state.detailCode, state.detailData?.stock?.name || "");
+      updateDetailWatchBtn();
+    }
+    function syncDetailToolbarUI() {
+      document.querySelectorAll("#chartPeriodTabs .ths-tab").forEach(b => b.classList.toggle("active", b.dataset.mode === state.detailPeriod));
+      document.querySelectorAll("#klineZoomGroup .ths-zoom-btn[data-bars]").forEach(b => b.classList.toggle("active", Number(b.dataset.bars) === state.klineBars));
+      document.getElementById("klineZoomGroup").style.display = state.detailPeriod === "intraday" ? "none" : "flex";
+      document.getElementById("subIndBar").style.display = state.detailPeriod === "intraday" ? "none" : "flex";
+      document.querySelectorAll("#subIndBar .ths-ind-btn").forEach(b => b.classList.toggle("active", b.dataset.ind === state.subIndicator));
+    }
+    async function setChartPeriod(period) {
+      if (!state.detailCode) return;
+      state.detailPeriod = period; state.hoverIdx = -1;
+      document.getElementById("chartTooltip").classList.remove("show");
+      syncDetailToolbarUI();
+      document.getElementById("maStrip").textContent = period === "intraday" ? "正在加载当日分时..." : "正在加载 K 线...";
+      await loadDetailData(state.detailCode, period, false);
+    }
+    function setKlineBars(n) {
+      state.klineBars = n; state.hoverIdx = -1;
+      document.getElementById("chartTooltip").classList.remove("show");
+      syncDetailToolbarUI();
+      drawDetailChart();
+    }
+    function setSubIndicator(ind) {
+      state.subIndicator = ind;
+      syncDetailToolbarUI();
+      drawDetailChart();
+    }
+    function toggleChartExpand() {
+      state.chartExpanded = !state.chartExpanded;
+      document.getElementById("chartCanvasWrap").classList.toggle("expanded", state.chartExpanded);
+      document.getElementById("detailExpandBtn").textContent = state.chartExpanded ? "还原" : "放大";
+      requestAnimationFrame(drawDetailChart);
+    }
+
+    function renderDetailMeta() {
+      const s = state.detailData?.stock;
+      if (!s) return;
+      document.getElementById("detailTitle").textContent = s.name || s.code;
+      document.getElementById("detailCodeSub").textContent = `${s.code} · ${BOARD_LABELS[getBoardKey(s.code)]}`;
+      const price = Number(s.price || 0), prev = Number(s.prevClose || price);
+      const chgAmt = price - prev;
+      const cCls = clsVal(s.changePct);
+      const pEl = document.getElementById("detailPrice");
+      pEl.textContent = price.toFixed(2);
+      pEl.className = "ths-big-price " + cCls;
+      const rEl = document.getElementById("detailChgRow");
+      rEl.className = "ths-chg-row " + cCls;
+      document.getElementById("detailChgAmt").textContent = fmtSign(chgAmt);
+      document.getElementById("detailChgPct").textContent = fmtSign(s.changePct, "%");
+
+      const setKv = (id, txt, cls = "") => { const el = document.getElementById(id); el.textContent = txt; el.className = "ths-v " + cls; };
+      setKv("dOpen", Number(s.open || 0).toFixed(2), clsPrice(s.open, prev));
+      setKv("dHigh", Number(s.high || 0).toFixed(2), clsPrice(s.high, prev));
+      setKv("dLow", Number(s.low || 0).toFixed(2), clsPrice(s.low, prev));
+      setKv("dTurn", Number(s.turnover || 0).toFixed(2) + "%");
+      setKv("dFlow", fmtFlow(s.mainNetInflow), clsVal(s.mainNetInflow));
+      setKv("dAmt", Number(s.amount || 0).toFixed(2) + "亿");
+      setKv("dLb", s.volumeRatio ? Number(s.volumeRatio).toFixed(2) : "--");
+      setKv("dEpsPe", `${s.eps ? Number(s.eps).toFixed(2) : "--"}/${s.peTtm ? Number(s.peTtm).toFixed(1) : "--"}`);
+
+      // Render dynamic per-strategy checkup (开盘红风格策略体检)
+      const box = document.getElementById("strategyCheckupBox");
+      const enabled = state.strategies.filter(st => st.enabled);
+      if (!enabled.length) {
+        box.innerHTML = `<div class="card empty-state" style="padding:18px;">暂无已启用的筛选策略</div>`;
+        return;
+      }
+      box.innerHTML = enabled.map(st => {
+        const conds = st.conditions || [];
+        const results = conds.map(c => {
+          const val = getMetric(s, c.field);
+          const pass = evalCond(val, c.op, Number(c.value));
+          const meta = FIELD_MAP[c.field] || { label: c.field, unit: "" };
+          let actualTxt = "--";
+          if (val !== null && val !== undefined && !isNaN(val)) {
+            if (["tripleGoldenCross", "bullAlign", "maGoldenCross", "volGoldenCross", "macdGoldenCross"].includes(c.field)) {
+              actualTxt = val >= 1 ? "已触发" : "未触发";
+            } else if (c.field === "mainNetInflow") {
+              actualTxt = fmtFlow(val);
+            } else {
+              actualTxt = Number(val).toFixed(2) + meta.unit;
+            }
+          }
+          return { label: meta.label, rule: `${c.op} ${c.value}${meta.unit}`, actualTxt, pass };
+        });
+        const allPass = results.length > 0 && results.every(r => r.pass);
+        const passN = results.filter(r => r.pass).length;
+        return `
+          <div class="checkup-strat">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div style="font-weight:600; font-size:14px;">${esc(st.name)}</div>
+              <span class="chip-badge ${allPass ? "chip-live" : "chip-neutral"}">${allPass ? "✓ 策略命中" : `满足 ${passN}/${results.length}`}</span>
+            </div>
+            <div class="checkup-cond-list">
+              ${results.map(r => `
+                <div class="checkup-cond ${r.pass ? "pass" : ""}">
+                  <div style="display:flex; justify-content:space-between; color:var(--muted); font-size:10.5px;">
+                    <span>${esc(r.label)}</span>
+                    <span style="font-weight:700; color:${r.pass ? "#00a854" : "#86909c"}">${r.pass ? "✓" : "✗"}</span>
+                  </div>
+                  <div class="mono" style="font-weight:700; font-size:13px; margin-top:2px;">${esc(r.actualTxt)}</div>
+                  <div class="muted mono" style="font-size:10px;">要求 ${esc(r.rule)}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function drawDetailChart() {
+      const canvas = document.getElementById("detailChartCanvas");
+      const wrap = document.getElementById("chartCanvasWrap");
+      if (!canvas || !wrap || !state.detailData) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = wrap.clientWidth || 350, H = wrap.clientHeight || 380;
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      const upColor = getComputedStyle(document.documentElement).getPropertyValue("--up").trim() || "#e53935";
+      const downColor = getComputedStyle(document.documentElement).getPropertyValue("--down").trim() || "#00a854";
+
+      // ---------- INTRADAY (同花顺分时图: 蓝价线 + 黄均线 + 成交量柱 + 左右双轴) ----------
+      if (state.detailPeriod === "intraday") {
+        const pts = state.detailData.intraday || [];
+        const prev = Number(state.detailData.stock?.prevClose || pts[0]?.price || 0);
+        if (!pts.length) {
+          document.getElementById("maStrip").textContent = "暂无当日分时数据（非交易时段可查看日K/周K）";
+          return;
+        }
+        const padL = 8, padR = 8, padT = 10, padB = 20;
+        const plotW = W - padL - padR, totalH = H - padT - padB;
+        const pH = totalH * 0.72, vTop = padT + pH + 14, vH = totalH - pH - 14;
+
+        let maxDiff = Math.max(0.01, prev * 0.01);
+        pts.forEach(p => { maxDiff = Math.max(maxDiff, Math.abs(p.price - prev), Math.abs(p.avg - prev)); });
+        const lo = prev - maxDiff * 1.08, hi = prev + maxDiff * 1.08;
+        const yFn = v => padT + (1 - (v - lo) / (hi - lo)) * pH;
+        const totalSlots = Math.max(240, pts.length);
+        const xFn = i => padL + (i / (totalSlots - 1)) * plotW;
+
+        // Grid + Prev Close Dashed Line
+        ctx.strokeStyle = "#f0f1f3"; ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, pH);
+        ctx.strokeRect(padL, vTop, plotW, vH);
+        const yMid = yFn(prev);
+        ctx.strokeStyle = "#cbd5e1"; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(padL, yMid); ctx.lineTo(padL + plotW, yMid); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Area fill under price line
+        ctx.beginPath();
+        pts.forEach((p, i) => { const x = xFn(i), y = yFn(p.price); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+        ctx.lineTo(xFn(pts.length - 1), padT + pH); ctx.lineTo(padL, padT + pH); ctx.closePath();
+        const grad = ctx.createLinearGradient(0, padT, 0, padT + pH);
+        grad.addColorStop(0, "rgba(26,115,232,0.18)"); grad.addColorStop(1, "rgba(26,115,232,0.01)");
+        ctx.fillStyle = grad; ctx.fill();
+
+        // Yellow Avg Line (均价)
+        ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 1.3; ctx.beginPath();
+        pts.forEach((p, i) => { const x = xFn(i), y = yFn(p.avg); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+        ctx.stroke();
+
+        // Blue Price Line (分时价)
+        ctx.strokeStyle = "#1a73e8"; ctx.lineWidth = 1.7; ctx.beginPath();
+        pts.forEach((p, i) => { const x = xFn(i), y = yFn(p.price); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+        ctx.stroke();
+
+        // Volume bars
+        let vMax = 1; pts.forEach(p => { vMax = Math.max(vMax, p.vol || 0); });
+        const bw = Math.max(1, plotW / totalSlots * 0.72);
+        pts.forEach((p, i) => {
+          const prevP = i > 0 ? pts[i - 1].price : prev;
+          ctx.fillStyle = p.price >= prevP ? upColor : downColor;
+          const bh = (p.vol / vMax) * vH;
+          ctx.fillRect(xFn(i) - bw / 2, vTop + vH - bh, bw, bh);
+        });
+
+        // Dual Axis Labels (Price Left, Pct Right)
+        const hiPct = ((hi - prev) / prev * 100).toFixed(2) + "%";
+        const loPct = ((lo - prev) / prev * 100).toFixed(2) + "%";
+        ctx.font = "10px Roboto, sans-serif";
+        ctx.fillStyle = upColor; ctx.fillText(hi.toFixed(2), padL + 3, padT + 10);
+        ctx.fillText("+" + hiPct, padL + plotW - 44, padT + 10);
+        ctx.fillStyle = "#86909c"; ctx.fillText(prev.toFixed(2), padL + 3, yMid - 3);
+        ctx.fillStyle = downColor; ctx.fillText(lo.toFixed(2), padL + 3, padT + pH - 3);
+        ctx.fillText(loPct, padL + plotW - 44, padT + pH - 3);
+        ctx.fillStyle = "#86909c";
+        ctx.fillText("09:30", padL, H - 5);
+        ctx.fillText("11:30/13:00", padL + plotW / 2 - 28, H - 5);
+        ctx.fillText("15:00", padL + plotW - 28, H - 5);
+
+        const last = pts[pts.length - 1];
+        document.getElementById("maStrip").innerHTML = `
+          <span>时间 <b>${esc(last.time)}</b></span>
+          <span style="color:#1a73e8;">价格 <b>${last.price.toFixed(2)}</b></span>
+          <span style="color:#d97706;">均价 <b>${last.avg.toFixed(2)}</b></span>
+          <span class="${clsPrice(last.price, prev)}">涨幅 ${fmtSign((last.price - prev) / prev * 100, "%")}</span>
+        `;
+        return;
+      }
+
+      // ---------- K-LINE (同花顺 / 开盘红风格: 30日默认 + 最高最低标注 + VOL + MACD/KDJ/RSI) ----------
+      const data = (state.detailData.klines || []).slice(-state.klineBars);
+      if (!data.length) { document.getElementById("maStrip").textContent = "暂无 K 线数据，请点右上角刷新"; return; }
+
+      const padL = 6, padR = 50, padT = 14, padB = 18;
+      const plotW = W - padL - padR, availH = H - padT - padB;
+      const kTop = padT, kH = availH * 0.56;
+      const vTop = kTop + kH + 16, vH = availH * 0.17;
+      const mTop = vTop + vH + 16, mH = availH - (mTop - padT);
+
+      let pMin = Infinity, pMax = -Infinity, hiIdx = 0, loIdx = 0, hiVal = -Infinity, loVal = Infinity;
+      data.forEach((d, i) => {
+        if (d.high > hiVal) { hiVal = d.high; hiIdx = i; }
+        if (d.low < loVal) { loVal = d.low; loIdx = i; }
+        pMin = Math.min(pMin, d.low, d.ma5 || d.low, d.ma10 || d.low, d.ma20 || d.low);
+        pMax = Math.max(pMax, d.high, d.ma5 || d.high, d.ma10 || d.high, d.ma20 || d.high);
+      });
+      if (pMax <= pMin) { pMax += 1; pMin -= 1; }
+      const pPad = (pMax - pMin) * 0.08; pMin -= pPad; pMax += pPad;
+      const yPrice = v => kTop + (1 - (v - pMin) / (pMax - pMin)) * kH;
+      const step = plotW / data.length;
+      const barW = Math.max(2.5, Math.min(13, step * 0.68));
+      const xAt = i => padL + step * i + step / 2;
+
+      // Subtle dashed horizontal grid + right price axis
+      ctx.font = "10px Roboto, sans-serif";
+      for (let i = 0; i <= 4; i++) {
+        const y = kTop + (kH / 4) * i;
+        ctx.strokeStyle = "#f0f1f3"; ctx.lineWidth = 1;
+        if (i > 0 && i < 4) ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#86909c";
+        ctx.fillText((pMax - (pMax - pMin) * (i / 4)).toFixed(2), padL + plotW + 4, y + 3.5);
+      }
+
+      // Candlesticks (Crisp 同花顺 style)
+      data.forEach((d, i) => {
+        const x = xAt(i), isUp = d.close >= d.open, col = isUp ? upColor : downColor;
+        ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.15;
+        ctx.beginPath(); ctx.moveTo(x, yPrice(d.high)); ctx.lineTo(x, yPrice(d.low)); ctx.stroke();
+        const yO = yPrice(d.open), yC = yPrice(d.close);
+        const bodyH = Math.max(1.5, Math.abs(yC - yO));
+        ctx.fillRect(x - barW / 2, Math.min(yO, yC), barW, bodyH);
+      });
+
+      function drawLine(key, color, yFn, width = 1.25) {
+        ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
+        let started = false;
+        data.forEach((d, i) => {
+          const v = d[key]; if (v === null || v === undefined || isNaN(v)) return;
+          const x = xAt(i), y = yFn(v);
+          if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+      drawLine("ma5", "#f59e0b", yPrice, 1.3);
+      drawLine("ma10", "#2563eb", yPrice, 1.3);
+      drawLine("ma20", "#9334e6", yPrice, 1.3);
+      drawLine("ma60", "#0d9488", yPrice, 1.1);
+
+      // Highest / Lowest Callout Labels right on the chart (like 同花顺!)
+      ctx.font = "10px Roboto, sans-serif"; ctx.fillStyle = "#374151";
+      const hx = xAt(hiIdx), hy = yPrice(hiVal);
+      const hiRight = hx < padL + plotW * 0.65;
+      ctx.fillText(hiRight ? ("← " + hiVal.toFixed(2)) : (hiVal.toFixed(2) + " →"), hiRight ? hx + 3 : Math.max(padL, hx - 46), Math.max(kTop + 9, hy + 3));
+      const lx = xAt(loIdx), ly = yPrice(loVal);
+      const loRight = lx < padL + plotW * 0.65;
+      ctx.fillText(loRight ? ("← " + loVal.toFixed(2)) : (loVal.toFixed(2) + " →"), loRight ? lx + 3 : Math.max(padL, lx - 46), Math.min(kTop + kH - 2, ly + 8));
+
+      // Sub-panel 1: Volume (VOL + VMA5/10)
+      let vMax = 1; data.forEach(d => { vMax = Math.max(vMax, d.volume || 0, d.vma5 || 0, d.vma10 || 0); });
+      const yVol = v => vTop + (1 - v / vMax) * vH;
+      ctx.strokeStyle = "#f0f1f3"; ctx.strokeRect(padL, vTop, plotW, vH);
+      data.forEach((d, i) => {
+        ctx.fillStyle = d.close >= d.open ? upColor : downColor; ctx.globalAlpha = 0.78;
+        const y = yVol(d.volume || 0); ctx.fillRect(xAt(i) - barW / 2, y, barW, vTop + vH - y);
+      });
+      ctx.globalAlpha = 1;
+      drawLine("vma5", "#f59e0b", yVol, 1.15);
+      drawLine("vma10", "#2563eb", yVol, 1.15);
+      ctx.fillStyle = "#86909c"; ctx.font = "10px Roboto, sans-serif";
+      ctx.fillText("成交量 " + fmtVol(data[data.length - 1].volume), padL + 2, vTop - 4);
+      ctx.fillText(fmtVol(vMax), padL + plotW + 4, vTop + 9);
+
+      // Sub-panel 2: Switchable Indicator (MACD | KDJ | RSI)
+      ctx.strokeStyle = "#f0f1f3"; ctx.strokeRect(padL, mTop, plotW, mH);
+      const activeIdx = state.hoverIdx >= 0 && state.hoverIdx < data.length ? state.hoverIdx : data.length - 1;
+      const cur = data[activeIdx];
+
+      if (state.subIndicator === "macd") {
+        let mAbs = 0.05; data.forEach(d => { mAbs = Math.max(mAbs, Math.abs(d.dif || 0), Math.abs(d.dea || 0), Math.abs(d.macd || 0)); });
+        const yMacd = v => mTop + (1 - (v + mAbs) / (2 * mAbs)) * mH;
+        const yZero = yMacd(0);
+        ctx.strokeStyle = "#e2e8f0"; ctx.beginPath(); ctx.moveTo(padL, yZero); ctx.lineTo(padL + plotW, yZero); ctx.stroke();
+        data.forEach((d, i) => {
+          const mv = d.macd || 0, y = yMacd(mv), mw = Math.max(1.5, barW * 0.44);
+          ctx.fillStyle = mv >= 0 ? upColor : downColor;
+          ctx.fillRect(xAt(i) - mw / 2, Math.min(y, yZero), mw, Math.max(1, Math.abs(y - yZero)));
+        });
+        drawLine("dif", "#f59e0b", yMacd, 1.2);
+        drawLine("dea", "#2563eb", yMacd, 1.2);
+        ctx.fillStyle = "#86909c";
+        ctx.fillText(`MACD(12,26,9)  DIF:${cur.dif}  DEA:${cur.dea}  柱:${cur.macd}`, padL + 2, mTop - 4);
+        ctx.fillText(mAbs.toFixed(2), padL + plotW + 4, mTop + 9);
+      } else if (state.subIndicator === "kdj") {
+        const yKdj = v => mTop + (1 - (Math.max(-10, Math.min(110, v)) + 10) / 120) * mH;
+        [20, 80].forEach(lvl => {
+          ctx.strokeStyle = "#e2e8f0"; ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(padL, yKdj(lvl)); ctx.lineTo(padL + plotW, yKdj(lvl)); ctx.stroke();
+          ctx.setLineDash([]);
+        });
+        drawLine("k", "#f59e0b", yKdj, 1.2);
+        drawLine("d", "#2563eb", yKdj, 1.2);
+        drawLine("j", "#9334e6", yKdj, 1.2);
+        ctx.fillStyle = "#86909c";
+        ctx.fillText(`KDJ(9,3,3)  K:${cur.k}  D:${cur.d}  J:${cur.j}`, padL + 2, mTop - 4);
+        ctx.fillText("80", padL + plotW + 4, yKdj(80) + 3);
+        ctx.fillText("20", padL + plotW + 4, yKdj(20) + 3);
+      } else {
+        const yRsi = v => mTop + (1 - Math.max(0, Math.min(100, v)) / 100) * mH;
+        [30, 70].forEach(lvl => {
+          ctx.strokeStyle = "#e2e8f0"; ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(padL, yRsi(lvl)); ctx.lineTo(padL + plotW, yRsi(lvl)); ctx.stroke();
+          ctx.setLineDash([]);
+        });
+        drawLine("rsi6", "#f59e0b", yRsi, 1.2);
+        drawLine("rsi12", "#2563eb", yRsi, 1.2);
+        drawLine("rsi24", "#9334e6", yRsi, 1.2);
+        ctx.fillStyle = "#86909c";
+        ctx.fillText(`RSI  6:${cur.rsi6}  12:${cur.rsi12}  24:${cur.rsi24}`, padL + 2, mTop - 4);
+        ctx.fillText("70", padL + plotW + 4, yRsi(70) + 3);
+        ctx.fillText("30", padL + plotW + 4, yRsi(30) + 3);
+      }
+
+      // Date Axis
+      ctx.fillStyle = "#86909c"; ctx.font = "10px Roboto, sans-serif";
+      [0, Math.floor(data.length / 2), data.length - 1].forEach(idx => {
+        if (data[idx]) ctx.fillText(String(data[idx].date).slice(5), Math.min(padL + plotW - 34, Math.max(padL, xAt(idx) - 15)), H - 4);
+      });
+
+      // Interactive Crosshair & Tooltip
+      const tip = document.getElementById("chartTooltip");
+      if (state.hoverIdx >= 0 && state.hoverIdx < data.length) {
+        const cx = xAt(activeIdx), cy = yPrice(cur.close);
+        ctx.strokeStyle = "rgba(31,35,41,0.45)"; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(cx, kTop); ctx.lineTo(cx, mTop + mH); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(padL, cy); ctx.lineTo(padL + plotW, cy); ctx.stroke();
+        ctx.setLineDash([]);
+        // Price axis pill
+        ctx.fillStyle = "#1f2329"; ctx.fillRect(padL + plotW + 1, cy - 8, 48, 16);
+        ctx.fillStyle = "#ffffff"; ctx.fillText(cur.close.toFixed(2), padL + plotW + 4, cy + 3.5);
+
+        tip.style.left = activeIdx > data.length / 2 ? "10px" : "auto";
+        tip.style.right = activeIdx > data.length / 2 ? "auto" : "56px";
+        tip.classList.add("show");
+        tip.innerHTML = `
+          <div style="font-weight:700; margin-bottom:2px;">${esc(cur.date)}</div>
+          <div>开 ${cur.open.toFixed(2)} · 高 ${cur.high.toFixed(2)}</div>
+          <div>低 ${cur.low.toFixed(2)} · 收 <b>${cur.close.toFixed(2)}</b></div>
+          <div>涨跌 <b style="color:${cur.chgPct >= 0 ? "#ff7875" : "#52c41a"}">${fmtSign(cur.chgPct, "%")}</b></div>
+          <div>量 ${fmtVol(cur.volume)}</div>
+        `;
+      } else {
+        tip.classList.remove("show");
+      }
+
+      document.getElementById("maStrip").innerHTML = `
+        <span style="color:#d97706;">MA5:${cur.ma5}</span>
+        <span style="color:#2563eb;">MA10:${cur.ma10}</span>
+        <span style="color:#9334e6;">MA20:${cur.ma20}</span>
+        <span style="color:#0d9488;">MA60:${cur.ma60}</span>
+      `;
+    }
+
+    const chartCanvas = document.getElementById("detailChartCanvas");
+    function handleChartPointer(clientX) {
+      if (state.detailPeriod === "intraday" || !state.detailData?.klines?.length) return;
+      const rect = chartCanvas.getBoundingClientRect();
+      const data = state.detailData.klines.slice(-state.klineBars);
+      const rel = (clientX - rect.left - 6) / Math.max(1, rect.width - 56);
+      const idx = Math.max(0, Math.min(data.length - 1, Math.floor(rel * data.length)));
+      if (idx !== state.hoverIdx) { state.hoverIdx = idx; drawDetailChart(); }
+    }
+    chartCanvas.addEventListener("pointerdown", e => handleChartPointer(e.clientX));
+    chartCanvas.addEventListener("pointermove", e => { if (e.buttons > 0 || e.pointerType === "mouse") handleChartPointer(e.clientX); });
+    chartCanvas.addEventListener("dblclick", () => { state.hoverIdx = -1; drawDetailChart(); });
+    window.addEventListener("resize", () => { if (state.detailData) drawDetailChart(); });
+
+    // ---------- AI Strategy Architect (LLM + Built-in Quant Semantic Engine) ----------
+    function updateAiEngineUI() {
+      const cfg = state.aiConfig || {};
+      const ready = Boolean(cfg.apiKey && cfg.apiKey.trim() && cfg.endpoint && cfg.endpoint.trim());
+      const pName = (AI_PROVIDERS[cfg.provider] && AI_PROVIDERS[cfg.provider].name) || "自定义大模型";
+      const pill = document.getElementById("aiEnginePill");
+      const pillText = document.getElementById("aiEnginePillText");
+      if (pill && pillText) {
+        pill.classList.toggle("llm-ready", ready);
+        pillText.textContent = ready ? `大模型就绪 · ${pName}` : "内置投研引擎 · 接入大模型";
+      }
+      const sum = document.getElementById("settingsAiSummary");
+      if (sum) {
+        sum.textContent = ready
+          ? `已接入 ${pName} (${cfg.model || "默认模型"}) · 输入思路自动生成专业四维指标体系`
+          : "当前使用内置专业投研语义引擎（点击可接入 DeepSeek / 智谱 / 千问 / Gemini）";
+      }
+    }
+
+    function openAiConfigSheet() {
+      const cfg = state.aiConfig || {};
+      const p = cfg.provider || "deepseek";
+      document.querySelectorAll("#aiProviderGrid .provider-btn").forEach(b => b.classList.toggle("active", b.dataset.p === p));
+      document.getElementById("aiEndpointInput").value = cfg.endpoint || AI_PROVIDERS.deepseek.endpoint;
+      document.getElementById("aiModelInput").value = cfg.model || AI_PROVIDERS.deepseek.model;
+      document.getElementById("aiKeyInput").value = cfg.apiKey || "";
+      document.getElementById("aiKeyInput").type = "password";
+      const resEl = document.getElementById("aiTestResult");
+      resEl.style.display = "none";
+      document.getElementById("aiConfigSheet").classList.add("open");
+    }
+    function closeAiConfigSheet() { document.getElementById("aiConfigSheet").classList.remove("open"); }
+    function selectAiProvider(p) {
+      const preset = AI_PROVIDERS[p];
+      if (!preset) return;
+      document.querySelectorAll("#aiProviderGrid .provider-btn").forEach(b => b.classList.toggle("active", b.dataset.p === p));
+      document.getElementById("aiEndpointInput").value = preset.endpoint;
+      document.getElementById("aiModelInput").value = preset.model;
+    }
+    function toggleAiKeyVis() {
+      const inp = document.getElementById("aiKeyInput");
+      inp.type = inp.type === "password" ? "text" : "password";
+    }
+    function saveAiConfig() {
+      const activeBtn = document.querySelector("#aiProviderGrid .provider-btn.active");
+      const provider = activeBtn ? activeBtn.dataset.p : "custom";
+      const endpoint = document.getElementById("aiEndpointInput").value.trim();
+      const model = document.getElementById("aiModelInput").value.trim();
+      const apiKey = document.getElementById("aiKeyInput").value.trim();
+      state.aiConfig = { provider, endpoint, model, apiKey };
+      localStorage.setItem("vanta_ai_config", JSON.stringify(state.aiConfig));
+      updateAiEngineUI();
+      closeAiConfigSheet();
+    }
+    function clearAiConfig() {
+      state.aiConfig = { ...state.aiConfig, apiKey: "" };
+      localStorage.setItem("vanta_ai_config", JSON.stringify(state.aiConfig));
+      updateAiEngineUI();
+      closeAiConfigSheet();
+    }
+    async function testAiConnection() {
+      const activeBtn = document.querySelector("#aiProviderGrid .provider-btn.active");
+      const provider = activeBtn ? activeBtn.dataset.p : "custom";
+      const endpoint = document.getElementById("aiEndpointInput").value.trim();
+      const model = document.getElementById("aiModelInput").value.trim();
+      const apiKey = document.getElementById("aiKeyInput").value.trim();
+      const resEl = document.getElementById("aiTestResult");
+      resEl.style.display = "block";
+      if (!apiKey || !endpoint) {
+        resEl.style.background = "#fce8e6"; resEl.style.color = "#c5221f";
+        resEl.textContent = "请先填写 API 接口地址与 API Key";
+        return;
+      }
+      resEl.style.background = "#e8f0fe"; resEl.style.color = "#1967d2";
+      resEl.textContent = "正在测试模型连通性...";
+      try {
+        const reply = await callConfiguredLLM("请只回复两个字：就绪", "你是测试助手。", { provider, endpoint, model, apiKey }, 0.1);
+        resEl.style.background = "#e6f4ea"; resEl.style.color = "#137333";
+        resEl.textContent = `连接成功！模型响应：${reply.slice(0, 30)}`;
+      } catch (e) {
+        resEl.style.background = "#fce8e6"; resEl.style.color = "#c5221f";
+        resEl.textContent = `连接失败：${e.message}`;
+      }
+    }
+
+    async function callConfiguredLLM(userPrompt, systemPrompt, cfgOverride = null, temperature = 0.25) {
+      const cfg = cfgOverride || state.aiConfig || {};
+      const key = (cfg.apiKey || "").trim();
+      let endpoint = (cfg.endpoint || "").trim();
+      const model = (cfg.model || "deepseek-chat").trim();
+      if (!key || !endpoint) throw new Error("未配置 API Key");
+
+      const isGemini = cfg.provider === "gemini" || /generativelanguage\.googleapis\.com/i.test(endpoint);
+      if (isGemini) {
+        if (!endpoint.includes("key=")) {
+          endpoint += (endpoint.includes("?") ? "&" : "?") + "key=" + encodeURIComponent(key);
+        }
+        const body = {
+          system_instruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+          generationConfig: { temperature, responseMimeType: "application/json" },
+        };
+        const raw = await nativePost(endpoint, body, "");
+        const j = JSON.parse(raw);
+        const txt = j?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        if (!txt) throw new Error("Gemini 返回空内容");
+        return txt;
+      } else {
+        const body = {
+          model,
+          temperature,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userPrompt },
+          ],
+        };
+        const raw = await nativePost(endpoint, body, "Bearer " + key);
+        const j = JSON.parse(raw);
+        const txt = j?.choices?.[0]?.message?.content || "";
+        if (!txt) throw new Error("大模型返回空内容");
+        return txt;
+      }
+    }
+
+    const QUANT_ARCHITECT_SYSTEM_PROMPT = `你是资深A股量化与技术分析总监。用户会用自然语言描述一段投资思路，请将其转化为一套专业、严谨、可直接在A股实盘执行的四维筛选指标体系。
+
+【可执行指标字典（必须严格使用以下 field 名称与单位，不可编造其它字段）】
+一、趋势与形态 (trend):
+- bullAlign: 均线多头排列 MA5>MA10>MA20（二值，1表示满足，用 op=">=", value=1）
+- maGoldenCross: 均线金叉 MA5上穿MA10（二值，1表示满足，op=">=", value=1）
+- ma5Slope: 5日均线斜率（单位%，如 >0 表示5日线上移，>0.3 表示加速向上）
+- aboveMa5: 股价偏离5日线幅度（单位%，>0 表示站上5日线）
+- aboveMa20: 股价偏离20日线幅度（单位%，>0 表示站上20日线，<=5 表示回踩不远离）
+- aboveMa60: 股价偏离60日线幅度（单位%，>0 表示站上生命线）
+
+二、量价与动量 (momentum):
+- tripleGoldenCross: 三金叉共振（均线+均量+MACD，二值，op=">=", value=1）
+- volGoldenCross: 均量金叉 VMA5上穿VMA10（二值，op=">=", value=1）
+- macdGoldenCross: MACD金叉（二值，op=">=", value=1）
+- macdAboveZero: MACD零轴上方 DIF>0（二值，op=">=", value=1）
+- kdjGoldenCross: KDJ金叉（二值，op=">=", value=1）
+- kdjOversold: KDJ低位超卖 J<25或K<28（二值，op=">=", value=1）
+- rsi6: RSI(6)强弱指标（0~100，如 <35 超卖企稳，>55 强势动量）
+- volumeRatio: 量比（如 >=1.2 温和放量，>=1.6 明显放量，<=0.9 缩量）
+- turnover: 换手率（单位%，如 >=3 活跃，<=12 防过热）
+- changePct: 当日涨跌幅（单位%，如 >=2 强势，<=5 防追高）
+- amount: 当日成交额（单位亿元，如 >=3 保证流动性）
+
+三、资金博弈 (capital):
+- mainNetInflow: 主力资金净流入（单位万元！注意：5000万填5000，1亿填10000，正流入填>0）
+- mainInflowRatio: 主力净流入占成交额比（单位%，如 >=3 表示资金吸筹显著）
+
+四、估值与基本面 (fundamental):
+- eps: 每股收益 EPS（单位元，如 >0 盈利，>0.5 绩优）
+- peTtm: 市盈率 PE-TTM（如 >0 排除亏损，<40 估值合理）
+- marketCap: 总市值（单位亿元，如 >=100 中盘以上，<=500 弹性更好）
+
+【设计原则】
+1. 选 4~6 条互补且不互相矛盾的指标，尽量覆盖 3~4 个维度（趋势、量价、资金、基本面），保证实盘既有筛选区分度又不会严苛到命中0只。
+2. 允许的运算符只有：">="、">"、"<="、"<"。
+3. 必须严格返回纯 JSON（不要输出任何额外解释文字），格式如下：
+{
+  "name": "专业策略名称（8~14字，如：超跌企稳·主力吸筹体系）",
+  "styleTag": "风格标签（4~6字，如：左侧反转 / 趋势动量 / 价值低吸 / 主力潜伏）",
+  "thesisBreakdown": "用60~100字专业投研语言，说明如何把用户的口语思路拆解为趋势、量价、资金、基本面指标体系",
+  "riskNote": "一句简明风控与适用行情提示（30~50字）",
+  "conditions": [
+    { "field": "字段名", "op": ">=", "value": 数值, "rationale": "12~26字解释该指标对应的投资逻辑" }
+  ]
+}`;
+
+    function extractJsonObject(raw) {
+      const cleaned = String(raw || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "");
+      try { return JSON.parse(cleaned); } catch (_) {}
+      const s = cleaned.indexOf("{"), e = cleaned.lastIndexOf("}");
+      if (s >= 0 && e > s) return JSON.parse(cleaned.slice(s, e + 1));
+      throw new Error("未能解析大模型返回的 JSON 指标结构");
+    }
+
+    function sanitizeCompiledSystem(obj, fallbackIdea, engineLabel, isLlm = false) {
+      const validOps = new Set([">=", ">", "<=", "<"]);
+      const seen = new Set();
+      const conds = [];
+      for (const c of (obj?.conditions || [])) {
+        if (!c || !FIELD_MAP[c.field]) continue;
+        const op = validOps.has(c.op) ? c.op : ">=";
+        let val = Number(c.value);
+        if (!Number.isFinite(val)) continue;
+        // Prevent duplicate identical field+op
+        const key = `${c.field}_${op}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        conds.push({
+          field: c.field,
+          op,
+          value: val,
+          rationale: String(c.rationale || `${FIELD_MAP[c.field].label} ${op} ${val}${FIELD_MAP[c.field].unit}`).slice(0, 48),
+        });
+      }
+      if (!conds.length) throw new Error("大模型未生成有效可执行指标");
+      // Sort conditions by 4 dimensions order for crisp visual hierarchy
+      const dimOrder = { trend: 1, momentum: 2, capital: 3, fundamental: 4 };
+      conds.sort((a, b) => (dimOrder[FIELD_MAP[a.field]?.dim] || 9) - (dimOrder[FIELD_MAP[b.field]?.dim] || 9));
+      return {
+        name: String(obj.name || fallbackIdea.slice(0, 14)).trim().slice(0, 22),
+        styleTag: String(obj.styleTag || "多维量化").trim().slice(0, 10),
+        thesisBreakdown: String(obj.thesisBreakdown || "已将你的投资思路转化为多维技术与资金筛选框架。").trim(),
+        riskNote: String(obj.riskNote || "建议结合大盘情绪分批建仓，跌破关键均线注意风控。").trim(),
+        engineLabel,
+        isLlm,
+        conditions: conds.slice(0, 8),
+      };
+    }
+
+    // ---------- Built-in Deep Semantic Quant Compiler (Zero-Config Professional Engine) ----------
+    function parseOperator(seg, def = ">") {
+      if (/(?:<=|小于等于|不超过|以下)/.test(seg)) return "<=";
+      if (/(?:<|小于|低于)/.test(seg)) return "<";
+      if (/(?:>=|大于等于|不低于|以上)/.test(seg)) return ">=";
+      if (/(?:>|大于|超过|高于)/.test(seg)) return ">";
+      return def;
+    }
+
+    function compileWithLocalQuantEngine(text) {
+      const conds = [];
+      const add = (field, op, value, rationale) => {
+        if (!FIELD_MAP[field]) return;
+        if (conds.some(c => c.field === field && c.op === op)) return;
+        conds.push({ field, op, value, rationale });
+      };
+
+      // Step 1: Parse explicit quantitative rules if user mentioned numbers
+      if (/三金叉/.test(text)) add("tripleGoldenCross", ">=", 1, "均线/均量/MACD 三金叉共振，确认趋势与动能同步转强");
+      else {
+        if (/MACD\s*金叉/i.test(text)) add("macdGoldenCross", ">=", 1, "MACD 快慢线金叉，中期动量转入多头区");
+        if (/均线金叉/.test(text)) add("maGoldenCross", ">=", 1, "5日均线上穿10日均线，短线趋势转强");
+        if (/均量金叉/.test(text)) add("volGoldenCross", ">=", 1, "5日均量上穿10日均量，成交活跃度抬升");
+      }
+      if (/KDJ\s*金叉/i.test(text)) add("kdjGoldenCross", ">=", 1, "KDJ 低位或中位金叉，短线拐点信号显现");
+      if (/多头排列/.test(text)) add("bullAlign", ">=", 1, "MA5>MA10>MA20 均线多头排列，确认主升趋势结构");
+      if (/5日(?:均)?线上移|5日线向上|5日线.*拐头|MA5上移/i.test(text)) add("ma5Slope", ">", 0, "5日均线斜率为正，短期均价重心稳步上移");
+      if (/站上5日线|突破5日线/.test(text)) add("aboveMa5", ">", 0, "股价站稳 5 日短期攻击线之上");
+      if (/站上20日线|突破20日线/.test(text)) add("aboveMa20", ">", 0, "股价站稳 20 日波段趋势线之上");
+      if (/站上60日线|突破60日线/.test(text)) add("aboveMa60", ">", 0, "股价位于 60 日中期生命线之上");
+
+      const fm = text.match(/(主力(?:资金)?(?:净)?流入)([^，,。;；\d]*)(\d+(?:\.\d+)?)\s*(亿|万)?/);
+      if (fm) {
+        const op = parseOperator(fm[2], ">"), val = parseFloat(fm[3]) * (fm[4] === "亿" ? 10000 : 1);
+        add("mainNetInflow", op, val, `主力资金净流入 ${op} ${val} 万元，跟踪机构大单动向`);
+      }
+      const em = text.match(/(每股收益|EPS)([^，,。;；\d]*)(\d+(?:\.\d+)?)/i);
+      if (em) { const op = parseOperator(em[2], ">"); add("eps", op, parseFloat(em[3]), `每股收益 ${op} ${em[3]} 元，过滤业绩薄弱标的`); }
+      const pem = text.match(/(市盈率|PE)([^，,。;；\d]*)(\d+(?:\.\d+)?)/i);
+      if (pem) { const op = parseOperator(pem[2], "<"); add("peTtm", op, parseFloat(pem[3]), `动态市盈率 ${op} ${pem[3]}，控制估值安全边际`); }
+      const capm = text.match(/(总市值|市值)([^，,。;；\d]*)(\d+(?:\.\d+)?)\s*亿?/);
+      if (capm) { const op = parseOperator(capm[2], ">"); add("marketCap", op, parseFloat(capm[3]), `总市值 ${op} ${capm[3]} 亿元，锁定目标体量区间`); }
+      const cm = text.match(/(涨跌幅|涨幅|上涨)([^，,。;；\d\-]*)(-?\d+(?:\.\d+)?)\s*%?/);
+      if (cm) { const op = parseOperator(cm[2], ">="); add("changePct", op, parseFloat(cm[3]), `当日涨跌幅 ${op} ${cm[3]}%，刻画盘面强弱节奏`); }
+      const vm = text.match(/(量比)([^，,。;；\d]*)(\d+(?:\.\d+)?)/);
+      if (vm) { const op = parseOperator(vm[2], ">="); add("volumeRatio", op, parseFloat(vm[3]), `量比 ${op} ${vm[3]}，识别相对近5日均量的放缩状态`); }
+      const tm = text.match(/(换手率?)([^，,。;；\d]*)(\d+(?:\.\d+)?)\s*%?/);
+      if (tm) { const op = parseOperator(tm[2], ">="); add("turnover", op, parseFloat(tm[3]), `换手率 ${op} ${tm[3]}%，确保筹码充分交换`); }
+      const am = text.match(/(成交额)([^，,。;；\d]*)(\d+(?:\.\d+)?)\s*(亿|万)?/);
+      if (am) {
+        const op = parseOperator(am[2], ">="), val = am[4] === "万" ? Number((parseFloat(am[3]) / 10000).toFixed(2)) : parseFloat(am[3]);
+        add("amount", op, val, `成交额 ${op} ${val} 亿元，保障流动性与进出空间`);
+      }
+
+      // Step 2: Conceptual Semantic Translation (Investment Thesis -> 4-Dimension Indicator System)
+      const isOversold = /跌透|超跌|抄底|筑底|企稳|反转|底部|反弹/.test(text);
+      const isMainWave = /主升浪|趋势加速|强者恒强|龙头|强势股|右侧/.test(text);
+      const isAccum = /吸筹|潜伏|建仓|悄悄|暗中|主力.*进|大资金|资金推动|主力.*流入/.test(text);
+      const isPullback = /回踩|支撑|低吸|二次启动|缩量回调|洗盘/.test(text);
+      const isBreakout = /突破|放量启动|短线爆发|启动|异动|抢筹/.test(text);
+      const isValue = /低估|价值|绩优|白马|蓝筹|基本面|稳健|安全边际|估值.*不|别太离谱|不差|优秀/.test(text);
+      const isMidCap = /中盘/.test(text);
+      const isSmallCap = /小盘|弹性大/.test(text);
+      const isLargeCap = /大盘|权重|龙头/.test(text);
+      const isGentleVol = /温和放量|开始放量|放量/.test(text);
+      const isActive = /活跃|换手充分|筹码/.test(text);
+
+      let name = "多维量化 · 选股体系";
+      let styleTag = "多维量化";
+      let thesisBreakdown = "";
+      let riskNote = "建议结合大盘成交量与板块轮动节奏控制仓位，跌破关键均线及时止损。";
+
+      if (isOversold) {
+        name = isAccum ? "超跌企稳 · 主力吸筹体系" : "超跌反转 · 底部企稳体系";
+        styleTag = "左侧反转";
+        add("rsi6", "<=", 48, "RSI(6) 处于中低位区，对应前期充分调整后的修复空间");
+        add("volumeRatio", ">=", 1.15, "量比 >= 1.15，确认底部资金温和放量承接而非无量阴跌");
+        add("mainNetInflow", ">", 500, "主力资金净流入转正（>500万），捕捉先知先觉资金吸筹痕迹");
+        add("changePct", "<=", 6, "限制单日涨幅 <= 6%，避免追高已经暴涨的标的");
+        thesisBreakdown = "将「跌透企稳」量化为 RSI 低位修复与温和放量承接，叠加主力资金净流入转正验证吸筹动作，并用基本面盈利底线过滤劣质股，实现低位左侧安全布局。";
+        riskNote = "左侧反转策略切忌接飞刀，若次日缩量跌破企稳阳线最低点应果断止损。";
+      } else if (isMainWave) {
+        name = "主升浪 · 资金加速体系";
+        styleTag = "趋势动量";
+        add("bullAlign", ">=", 1, "MA5>MA10>MA20 均线多头排列，确立强势主升浪趋势结构");
+        add("ma5Slope", ">", 0.15, "5日均线保持加速向上斜率，验证短期趋势动能不减");
+        add("mainNetInflow", ">", 3000, "主力净流入 > 3000 万，确认大资金持续接力推升");
+        add("turnover", ">=", 3, "换手率 >= 3%，保证筹码充分换手与市场人气");
+        add("amount", ">=", 3, "日成交额 >= 3 亿，过滤缺乏大资金参与的冷门股");
+        thesisBreakdown = "将「主升浪龙头」拆解为均线多头排列 + 5日线加速上移的趋势骨架，配合 3000 万以上主力净流入与充分换手验证资金推力，兼顾估值约束防止纯情绪泡沫。";
+        riskNote = "趋势动量策略在单边/结构牛市胜率最高，震荡市注意沿 5 日或 10 日均线移动止盈。";
+      } else if (isPullback) {
+        name = isValue ? "绩优低吸 · 均线支撑体系" : "趋势回踩 · 二次启动体系";
+        styleTag = "波段低吸";
+        add("aboveMa20", ">=", -1, "股价贴近或站稳 20 日生命线，处于波段支撑有效区");
+        add("aboveMa20", "<=", 6, "偏离 20 日线不超过 6%，避免追高远离支撑位的标的");
+        add("ma5Slope", ">", 0, "5日均线开始拐头向上，确认回踩止跌与二次启动信号");
+        add("mainNetInflow", ">", 500, "主力资金回流转正，验证支撑位存在主动承接买盘");
+        thesisBreakdown = "将「回踩支撑、二次启动」量化为股价紧贴 20 日线支撑带且 5 日线重拾上行斜率，叠加主力资金回流确认买盘承接，兼顾低吸赔率与趋势胜率。";
+        riskNote = "波段低吸策略以有效跌破 20 日线（连续 2 日收于下方）作为明确防守位。";
+      } else if (isBreakout) {
+        name = "放量突破 · 动量启动体系";
+        styleTag = "短线突破";
+        add("ma5Slope", ">", 0, "5日均线上移，短期趋势已切换为多头主导");
+        add("volumeRatio", ">=", 1.5, "量比 >= 1.5，识别显著放量突破信号");
+        add("turnover", ">=", 3.5, "换手率 >= 3.5%，短线筹码活跃度达标");
+        add("mainNetInflow", ">", 2000, "主力净流入 > 2000 万，区分真突破与诱多拉升");
+        add("macdAboveZero", ">=", 1, "MACD 位于零轴上方多头区，突破延续性更强");
+        thesisBreakdown = "将「放量突破」转化为量比放大、换手活跃与 MACD 零轴上方共振，同时以主力净流入过滤无资金配合的假突破。";
+        riskNote = "短线突破讲究快进快出，次日若大幅缩量闷杀或跌破突破阳线实体中位应及时减仓。";
+      } else if (/三金叉/.test(text)) {
+        name = "三金叉 · 资金业绩共振体系";
+        styleTag = "技术共振";
+        if (!conds.some(c => c.field === "mainNetInflow")) add("mainNetInflow", ">", 3000, "主力资金净流入 > 3000 万，为三金叉提供真金白银支撑");
+        if (!conds.some(c => c.field === "ma5Slope")) add("ma5Slope", ">", 0, "5日均线上移，确保短期均线方向与金叉同向");
+        thesisBreakdown = "以均线、均量、MACD 三金叉作为核心买点共振信号，叠加主力大单净流入与业绩底线双重过滤，显著提升技术形态的实战胜率。";
+        riskNote = "三金叉共振在趋势初期效果最佳，高位连续大涨后的二次金叉需谨防背离。";
+      }
+
+      // Cross-cutting semantic enrichments (capital, volume, cap, valuation)
+      if (isAccum && !conds.some(c => c.field === "mainNetInflow")) {
+        add("mainNetInflow", ">", 2000, "主力资金净流入 > 2000 万，跟踪机构主动吸筹");
+      }
+      if (isGentleVol && !conds.some(c => c.field === "volumeRatio")) {
+        add("volumeRatio", ">=", 1.2, "量比 >= 1.2，确认成交量较近 5 日均值温和放大");
+      }
+      if (isActive && !conds.some(c => c.field === "turnover")) {
+        add("turnover", ">=", 3, "换手率 >= 3%，确保盘面交投活跃");
+      }
+      if (isValue) {
+        if (!conds.some(c => c.field === "eps")) add("eps", ">", 0.3, "每股收益 > 0.3 元，确保具备扎实盈利能力");
+        if (!conds.some(c => c.field === "peTtm")) add("peTtm", "<=", 45, "动态市盈率 <= 45，过滤高估值透支风险");
+        if (!conds.some(c => c.field === "peTtm" && c.op === ">")) add("peTtm", ">", 0, "市盈率 > 0，自动剔除当期亏损股");
+      }
+      if (isMidCap) {
+        if (!conds.some(c => c.field === "marketCap" && c.op === ">=")) add("marketCap", ">=", 80, "总市值 >= 80 亿，剔除流动性偏弱的微盘股");
+        if (!conds.some(c => c.field === "marketCap" && c.op === "<=")) add("marketCap", "<=", 600, "总市值 <= 600 亿，聚焦弹性与稳健兼备的中盘股");
+      } else if (isSmallCap) {
+        if (!conds.some(c => c.field === "marketCap" && c.op === "<=")) add("marketCap", "<=", 150, "总市值 <= 150 亿，聚焦高弹性中小市值标的");
+      } else if (isLargeCap && !isMidCap && !conds.some(c => c.field === "marketCap")) {
+        add("marketCap", ">=", 100, "总市值 >= 100 亿，聚焦机构关注的中大盘核心标的");
+      }
+
+      if (!conds.length) {
+        add("ma5Slope", ">", 0, "5日均线上移，确认短期多头趋势");
+        add("volumeRatio", ">=", 1.2, "量比 >= 1.2，确认量能温和放大");
+        add("mainNetInflow", ">", 2000, "主力净流入 > 2000 万，跟踪资金主动流入");
+        add("eps", ">", 0.2, "每股收益 > 0.2 元，保障基本面盈利底线");
+        thesisBreakdown = "已根据你的描述构建「趋势 + 量能 + 资金 + 盈利」标准四维筛选体系，你可以在下方直接增删指标或微调阈值。";
+      } else if (!thesisBreakdown) {
+        const dims = [...new Set(conds.map(c => DIM_META[FIELD_MAP[c.field]?.dim]?.label).filter(Boolean))];
+        thesisBreakdown = `已将你的策略思路精准拆解为覆盖「${dims.join(" · ")}」的 ${conds.length} 项专业可执行指标，兼顾信号质量与实盘命中率。`;
+        if (name === "多维量化 · 选股体系") {
+          name = text.length > 13 ? text.slice(0, 13) + "…" : text;
+        }
+      }
+
+      return sanitizeCompiledSystem({ name, styleTag, thesisBreakdown, riskNote, conditions: conds }, text, "内置投研引擎", false);
+    }
+
+    function applyPreset(text) {
+      document.getElementById("thesisInput").value = text;
+      generateIndicatorSystem();
+    }
+
+    async function generateIndicatorSystem() {
+      const text = document.getElementById("thesisInput").value.trim();
+      if (!text) return;
+      state.editingStrategyId = null;
+      const btn = document.getElementById("aiGenerateBtn");
+      const loadBar = document.getElementById("aiLoadingBar");
+      const loadTxt = document.getElementById("aiLoadingText");
+      const cfg = state.aiConfig || {};
+      const hasLLM = Boolean(cfg.apiKey && cfg.apiKey.trim() && cfg.endpoint && cfg.endpoint.trim());
+      const pName = (AI_PROVIDERS[cfg.provider] && AI_PROVIDERS[cfg.provider].name) || "大模型";
+
+      btn.disabled = true;
+      loadBar.style.display = "flex";
+      loadTxt.textContent = hasLLM
+        ? `${pName} 正在将你的投资思路转译为四维专业技术指标体系...`
+        : "内置投研引擎正在拆解你的投资思路并生成四维指标体系...";
+
+      let compiled = null;
+      let fallbackNotice = "";
+      try {
+        if (hasLLM) {
+          const raw = await callConfiguredLLM(
+            `请将以下A股投资思路转化为专业四维筛选指标体系 JSON：\n${text}`,
+            QUANT_ARCHITECT_SYSTEM_PROMPT
+          );
+          const parsed = extractJsonObject(raw);
+          compiled = sanitizeCompiledSystem(parsed, text, `${pName} 大模型转译`, true);
+        } else {
+          compiled = compileWithLocalQuantEngine(text);
+        }
+      } catch (err) {
+        fallbackNotice = `（大模型调用异常：${err.message.slice(0, 60)}，已自动切换内置投研引擎生成）`;
+        compiled = compileWithLocalQuantEngine(text);
+      } finally {
+        btn.disabled = false;
+        loadBar.style.display = "none";
+      }
+
+      state.draftMeta = {
+        styleTag: compiled.styleTag,
+        thesisBreakdown: compiled.thesisBreakdown + fallbackNotice,
+        riskNote: compiled.riskNote,
+        engineLabel: compiled.engineLabel,
+        isLlm: compiled.isLlm,
+      };
+      state.draftConditions = compiled.conditions;
+      document.getElementById("draftBox").style.display = "block";
+      document.getElementById("draftTitleLabel").textContent = "已生成专业筛选指标体系（可微调）";
+      document.getElementById("draftName").value = compiled.name;
+      renderDraftBlueprint();
+      renderDraftConditions();
+    }
+
+    function renderDraftBlueprint() {
+      const box = document.getElementById("draftBlueprint");
+      if (!box) return;
+      const m = state.draftMeta;
+      if (!m) { box.style.display = "none"; return; }
+      box.style.display = "block";
+      box.innerHTML = `
+        <div class="blueprint-meta">
+          <span class="style-tag">${esc(m.styleTag || "多维量化")}</span>
+          <span class="src-tag ${m.isLlm ? "llm" : ""}">${esc(m.engineLabel || "内置投研引擎")}</span>
+          ${!m.isLlm ? `<span class="muted" style="font-size:11px; text-decoration:underline; cursor:pointer;" onclick="openAiConfigSheet()">接入大模型增强 ›</span>` : ""}
+        </div>
+        <div class="blueprint-logic">${esc(m.thesisBreakdown || "")}</div>
+        ${m.riskNote ? `<div class="blueprint-risk">风控提示：${esc(m.riskNote)}</div>` : ""}
+      `;
+    }
+
+    function editStrategy(id) {
+      const st = state.strategies.find(x => x.id === id);
+      if (!st) return;
+      state.editingStrategyId = id;
+      document.getElementById("thesisInput").value = st.thesis || "";
+      document.getElementById("draftBox").style.display = "block";
+      document.getElementById("draftTitleLabel").textContent = "编辑策略指标体系";
+      document.getElementById("draftName").value = st.name;
+      state.draftMeta = st.thesisBreakdown ? {
+        styleTag: st.styleTag || "多维量化",
+        thesisBreakdown: st.thesisBreakdown,
+        riskNote: st.riskNote || "",
+        engineLabel: st.engineLabel || "已保存策略",
+        isLlm: Boolean(st.isLlm),
+      } : null;
+      renderDraftBlueprint();
+      state.draftConditions = JSON.parse(JSON.stringify(st.conditions || []));
+      renderDraftConditions();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function cancelDraft() {
+      state.editingStrategyId = null;
+      state.draftMeta = null;
+      document.getElementById("draftBox").style.display = "none";
+    }
+
+    function addEmptyCondition() {
+      document.getElementById("draftBox").style.display = "block";
+      if (!document.getElementById("draftName").value) document.getElementById("draftName").value = "自定义筛选体系";
+      state.draftConditions.push({ field: "mainNetInflow", op: ">", value: 3000, rationale: "自定义补充指标" });
+      renderDraftConditions();
+    }
+
+    function renderDraftConditions() {
+      document.getElementById("draftConditions").innerHTML = state.draftConditions.map((c, idx) => {
+        const meta = FIELD_MAP[c.field] || { label: c.field, unit: "", dim: "momentum" };
+        const dm = DIM_META[meta.dim] || DIM_META.momentum;
+        return `
+          <div class="cond-card">
+            <div class="cond-card-top">
+              <span class="dim-badge ${dm.cls}">${dm.label}</span>
+              <button class="btn btn-danger btn-sm" style="padding:2px 8px; font-size:11px;" onclick="state.draftConditions.splice(${idx},1); renderDraftConditions()">移除</button>
+            </div>
+            <div class="cond-row" style="margin-bottom:0;">
+              <select class="field-select" onchange="state.draftConditions[${idx}].field=this.value; renderDraftConditions();">
+                ${FIELDS.map(f => `<option value="${f.key}" ${f.key === c.field ? "selected" : ""}>${f.label}</option>`).join("")}
+              </select>
+              <select class="field-select" onchange="state.draftConditions[${idx}].op=this.value">
+                ${[">=", ">", "<=", "<"].map(op => `<option value="${op}" ${op === c.op ? "selected" : ""}>${op}</option>`).join("")}
+              </select>
+              <input class="input mono" type="number" step="any" value="${c.value}" onchange="state.draftConditions[${idx}].value=Number(this.value)" />
+            </div>
+            ${c.rationale ? `<div class="cond-rationale">逻辑：${esc(c.rationale)}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function saveDraftStrategy() {
+      const name = document.getElementById("draftName").value.trim() || "自定义筛选体系";
+      const thesis = document.getElementById("thesisInput").value.trim() || name;
+      if (!state.draftConditions.length) return;
+      const meta = state.draftMeta || {};
+      if (state.editingStrategyId) {
+        const st = state.strategies.find(x => x.id === state.editingStrategyId);
+        if (st) {
+          st.name = name; st.thesis = thesis; st.conditions = [...state.draftConditions]; st.enabled = true;
+          if (meta.styleTag) st.styleTag = meta.styleTag;
+          if (meta.thesisBreakdown) st.thesisBreakdown = meta.thesisBreakdown;
+          if (meta.riskNote) st.riskNote = meta.riskNote;
+          if (meta.engineLabel) { st.engineLabel = meta.engineLabel; st.isLlm = Boolean(meta.isLlm); }
+        }
+      } else {
+        state.strategies.unshift({
+          id: "str-" + Date.now(), name, thesis, enabled: true,
+          styleTag: meta.styleTag || "多维量化",
+          thesisBreakdown: meta.thesisBreakdown || "",
+          riskNote: meta.riskNote || "",
+          engineLabel: meta.engineLabel || "内置投研引擎",
+          isLlm: Boolean(meta.isLlm),
+          conditions: [...state.draftConditions],
+        });
+      }
+      saveStrategies();
+      document.getElementById("thesisInput").value = "";
+      cancelDraft();
+      renderStrategies();
+      await runFullStrategyScan(true);
+    }
+
+    function toggleStrategy(id) {
+      const st = state.strategies.find(x => x.id === id);
+      if (st) { st.enabled = !st.enabled; saveStrategies(); runFullStrategyScan(false); }
+    }
+    function deleteStrategy(id) {
+      state.strategies = state.strategies.filter(x => x.id !== id);
+      if (state.activeStrategyId === id) state.activeStrategyId = null;
+      saveStrategies(); runFullStrategyScan(false);
+    }
+
+    function renderStrategies() {
+      updateAiEngineUI();
+      const diagBox = document.getElementById("scanDiagBox");
+      if (diagBox) {
+        if (state.scanDiag) { diagBox.style.display = "block"; diagBox.textContent = state.scanDiag; }
+        else diagBox.style.display = "none";
+      }
+      const box = document.getElementById("strategyList");
+      const allVals = Object.values(state.allStocks);
+      if (!state.strategies.length) {
+        box.innerHTML = `<div class="empty-state">暂无策略筛选器，请在上方写下你的投资思路。</div>`;
+        return;
+      }
+      box.innerHTML = state.strategies.map(st => {
+        const hitStocks = allVals
+          .filter(s => (s.matchedStrategies || []).some(m => m.id === st.id))
+          .sort((a, b) => (b.mainNetInflow || 0) - (a.mainNetInflow || 0));
+        const hitCnt = hitStocks.length;
+        const hitBtnHtml = st.enabled
+          ? `<button class="hit-jump-btn ${hitCnt > 0 ? "has-hits" : "zero-hits"}" onclick="openStrategyHits('${esc(st.id)}')">
+               <span>命中 ${hitCnt}</span>
+               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
+             </button>`
+          : `<button class="hit-jump-btn paused" onclick="toggleStrategy('${esc(st.id)}')">已暂停</button>`;
+
+        const previewHtml = (st.enabled && hitCnt > 0) ? `
+          <div class="hit-preview-row">
+            ${hitStocks.slice(0, 4).map(s => `
+              <span class="hit-preview-pill" onclick="openStockDetail('${esc(s.code)}')">
+                <span style="font-weight:600;">${esc(s.name)}</span>
+                <span class="mono ${clsVal(s.changePct)}" style="font-weight:600;">${fmtSign(s.changePct, "%")}</span>
+              </span>
+            `).join("")}
+            ${hitCnt > 4 ? `<span class="muted" style="font-size:12px; cursor:pointer; padding:2px 4px;" onclick="openStrategyHits('${esc(st.id)}')">全部 ${hitCnt} 只 ›</span>` : ""}
+          </div>
+        ` : "";
+
+        return `
+          <div class="strat-card">
+            <div class="strat-head">
+              <div style="min-width:0;">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span style="font-weight:700; font-size:15px;">${esc(st.name)}</span>
+                  ${st.styleTag ? `<span class="style-tag">${esc(st.styleTag)}</span>` : ""}
+                  ${st.isLlm ? `<span class="src-tag llm">大模型</span>` : ""}
+                </div>
+                <div class="muted" style="font-size:12px; margin-top:3px;">思路：${esc(st.thesis)}</div>
+              </div>
+              ${hitBtnHtml}
+            </div>
+            ${st.thesisBreakdown ? `<div class="strat-logic-preview">${esc(st.thesisBreakdown)}</div>` : ""}
+            <div class="cond-pills">
+              ${(st.conditions || []).map(c => {
+                const meta = FIELD_MAP[c.field] || { label: c.field, unit: "", dim: "momentum" };
+                const dm = DIM_META[meta.dim] || DIM_META.momentum;
+                return `<span class="cond-pill"><span class="dim-badge ${dm.cls}" style="margin-right:4px; font-size:9.5px;">${dm.label}</span>${esc(meta.label)} ${esc(c.op)} ${c.value}${meta.unit}</span>`;
+              }).join("")}
+            </div>
+            ${previewHtml}
+            <div style="display:flex; gap:6px; margin-top:11px; justify-content:space-between; align-items:center;">
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-sm" onclick="editStrategy('${esc(st.id)}')">编辑指标</button>
+                <button class="btn btn-sm" onclick="toggleStrategy('${esc(st.id)}')">${st.enabled ? "暂停" : "启用"}</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteStrategy('${esc(st.id)}')">删除</button>
+              </div>
+              ${st.enabled && hitCnt > 0 ? `<button class="btn btn-tonal btn-sm" onclick="openStrategyHits('${esc(st.id)}')">查看清单 ›</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function clearSignals() { state.signals = []; saveSignals(); renderSignals(); }
+    function renderSignals() {
+      const box = document.getElementById("signalList");
+      if (!box) return;
+      if (!state.signals.length) { box.innerHTML = `<div class="empty-state" style="padding:18px;">暂无近期异动记录</div>`; return; }
+      box.innerHTML = state.signals.slice(0, 20).map(sig => `
+        <div class="card" style="cursor:pointer; padding:11px 13px;" onclick="openStockDetail('${esc(sig.code)}', '${esc(sig.name)}')">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <span style="font-weight:600; font-size:14.5px;">${esc(sig.name)}</span>
+              <span class="muted mono" style="font-size:11.5px; margin-left:6px;">${esc(sig.code)}</span>
+            </div>
+            <span class="muted mono" style="font-size:11.5px;">${esc(sig.time)}</span>
+          </div>
+          <div style="margin-top:6px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span class="chip-badge chip-primary">${esc(sig.strategyName)}</span>
+            <span class="mono" style="font-size:12px;">
+              <b>${Number(sig.price || 0).toFixed(2)}</b>
+              <span class="${clsVal(sig.changePct)}" style="font-weight:600;">(${fmtSign(sig.changePct, "%")})</span>
+              · 主力 ${fmtFlow(sig.mainNetInflow)}
+            </span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // ---------- Boot & Auto-Run ----------
+    applyColorVars();
+    updateSessionBadge();
+    renderAll();
+    fetchRealtimeQuotes().then(() => runFullStrategyScan(false));
+    setInterval(() => { updateSessionBadge(); if (!document.hidden && isTradingTime()) fetchRealtimeQuotes(); }, 5000);
+    setInterval(() => { if (!document.hidden && isTradingTime()) runFullStrategyScan(false); }, 120000);
+  
+    // ---------- System Back Stack & Double-Tap Exit (v2.2) ----------
+    let _toastTimer = null;
+    function showToast(msg, ms = 1800) {
+      const el = document.getElementById("vantaToast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      if (_toastTimer) clearTimeout(_toastTimer);
+      _toastTimer = setTimeout(() => el.classList.remove("show"), ms);
+    }
+
+    window.__vantaHandleBack = function() {
+      // 1. Bottom sheets (AI Config -> Filter -> Sort)
+      const aiSheet = document.getElementById("aiConfigSheet");
+      if (aiSheet && aiSheet.classList.contains("open")) { closeAiConfigSheet(); return true; }
+      const filterSheet = document.getElementById("filterSheet");
+      if (filterSheet && filterSheet.classList.contains("open")) { closeFilterSheet(); return true; }
+      const sortSheet = document.getElementById("sortSheet");
+      if (sortSheet && sortSheet.classList.contains("open")) { closeSortSheet(); return true; }
+
+      // 2. Full-screen stock detail / K-line page (same as top-left back button)
+      const detailPage = document.getElementById("stockDetailPage");
+      if (detailPage && detailPage.classList.contains("open")) { closeStockDetail(); return true; }
+
+      // 3. Open search dropdown
+      const sd = document.getElementById("searchDropdown");
+      if (sd && sd.classList.contains("open")) { sd.classList.remove("open"); return true; }
+
+      // 4. Cross-tab jump return (e.g., strategy hit button -> market -> back to strategy)
+      if (state.activeTab === "market" && state.lastTabBeforeJump) {
+        const target = state.lastTabBeforeJump;
+        state.lastTabBeforeJump = null;
+        switchTab(target, true);
+        return true;
+      }
+
+      // 5. Any non-home tab returns to home ("选股") first
+      if (state.activeTab !== "strategy") {
+        switchTab("strategy", true);
+        return true;
+      }
+
+      // 6. Home tab double-tap within 2s to exit app
+      const now = Date.now();
+      if (now - (state.lastBackTs || 0) < 2000) {
+        if (window.VantaNative && typeof window.VantaNative.exitApp === "function") {
+          window.VantaNative.exitApp();
+        }
+        return false;
+      }
+      state.lastBackTs = now;
+      showToast("再按一次退出 Vanta", 2000);
+      return true;
+    };
+  </script>
+  <div id="vantaToast" class="vanta-toast"></div>
+</body>
+</html>

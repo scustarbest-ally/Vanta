@@ -1,0 +1,36 @@
+# 签名密钥与敏感文件（严禁提交到仓库）
+*.jks
+*.keystore
+*.p12
+*.pem
+*.env
+.env*
+
+# 安装包与历史归档（建议上传到 GitHub Releases）
+*.apk
+*.zip
+Vanta-v*-android/
+
+# Python 虚拟环境与本地数据库
+.venv/
+__pycache__/
+*.pyc
+vanta.db
+*.sqlite
+*.sqlite3
+
+# Android 构建中间产物
+android/*_cls*/
+android/dex_out*/
+android/stubs_*/
+android/classes.dex
+android/build/
+*.class
+*.unsigned.apk
+*.aligned.apk
+
+# 系统与编辑器文件
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
